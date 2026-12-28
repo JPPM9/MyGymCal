@@ -221,7 +221,11 @@ internal fun ExerciseSessionCard(
                 )
             }
             // Auslöser am Ende des Blocks (Daumenzone): „Übung ändern“ — immer sichtbar, auch nach Satz 1.
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(Dimens.SpaceXs), verticalArrangement = Arrangement.spacedBy(Dimens.SpaceXs)) {
+            FlowRow(
+                modifier = Modifier.padding(top = Dimens.SpaceXs),
+                horizontalArrangement = Arrangement.spacedBy(Dimens.SpaceXs),
+                verticalArrangement = Arrangement.spacedBy(Dimens.SpaceXs),
+            ) {
                 if (abgeschlossen && !nochEinSatz) {
                     TextAktion(text = tr("+ Satz hinzufügen", "+ Add set"), onClick = { nochEinSatz = true })
                 }
