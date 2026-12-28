@@ -86,7 +86,7 @@ private val QUELLEN = listOf(
         "Software",
         tr("Die App baut auf Open-Source-Bibliotheken unter der Apache License 2.0 auf: AndroidX (Jetpack Compose, Room, ", "The app is built on open source libraries under the Apache License 2.0: AndroidX (Jetpack Compose, Room, ") +
             tr("Material 3, Navigation, Lifecycle, DataStore, Health Connect) und Dagger/Hilt von Google, ", "Material 3, Navigation, Lifecycle, DataStore, Health Connect) and Dagger/Hilt by Google, ") +
-            tr("Kotlin, Coroutines und Serialization von JetBrains, Vico von Patryk Goworowski, Reorderable von Calvin Liang. ", "Kotlin, Coroutines and Serialization by JetBrains, Vico by Patryk Goworowski, Reorderable by Calvin Liang. ") +
+            tr("Kotlin, Coroutines und Serialization von JetBrains, Vico von Patryk Goworowski, Reorderable von Calvin Liang, ZXing und ZXing Android Embedded (Barcode-Scanner). ", "Kotlin, Coroutines and Serialization by JetBrains, Vico by Patryk Goworowski, Reorderable by Calvin Liang, ZXing and ZXing Android Embedded (barcode scanner). ") +
             tr("Lizenztext unten.", "Licence text below."),
     ),
 )

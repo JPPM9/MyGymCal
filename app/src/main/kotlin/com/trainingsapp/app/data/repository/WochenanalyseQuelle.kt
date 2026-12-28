@@ -1,5 +1,6 @@
 package com.trainingsapp.app.data.repository
 
+import com.trainingsapp.app.data.model.Ernaehrungsziel
 import com.trainingsapp.app.data.model.Aktivitaet
 import com.trainingsapp.app.data.model.PlanExerciseSummary
 import com.trainingsapp.app.data.model.TrainingPlan
@@ -49,6 +50,7 @@ class WochenanalyseQuelle @Inject constructor(
         WochenanalyseRechner.berechne(
             sessions, sets, nachId, umfeld.aktivitaeten,
             Wochenziel.aus(umfeld.profil?.training, umfeld.plaene), planGruppen, umfeld.profil?.training?.ziel, tag,
+            imDefizit = umfeld.profil?.aktivesZiel in setOf(Ernaehrungsziel.CUT, Ernaehrungsziel.MINI_CUT),
         )
     }.flowOn(Dispatchers.Default)
 }

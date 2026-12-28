@@ -73,6 +73,18 @@ class WochenanalyseTest {
     private fun hinweise(a: Wochenanalyse?, art: WochenHinweisArt) = a!!.hinweise.filter { it.art == art }
 
     @Test
+    fun `im Defizit nennt der Rueckgang das Abnehmtempo`() {
+        val sessions = listOf(einheit(1, -1), einheit(2, 0))
+        val sets = saetze(1, 1, 3, kg = 100.0) + saetze(2, 1, 3, kg = 80.0)
+        fun tipp(defizit: Boolean) = hinweise(
+            WochenanalyseRechner.berechne(sessions, sets, uebungen, emptyList(), null, emptySet(), null, heute, imDefizit = defizit),
+            WochenHinweisArt.RUECKGANG,
+        ).single().tipp
+        assert("Defizit" in tipp(true))
+        assert("Defizit" !in tipp(false))
+    }
+
+    @Test
     fun `ohne Trainings gibt es keine Analyse`() {
         assertNull(analyse(emptyList(), emptyList()))
     }

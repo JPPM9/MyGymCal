@@ -56,6 +56,7 @@ fun LebensmittelDialog(
     onAbbrechen: () -> Unit,
     onSpeichern: (LebensmittelEingabe) -> Unit,
     onLoeschen: (() -> Unit)? = null,
+    hinweis: String? = null,
 ) {
     fun Double?.text() = this?.formatKg() ?: ""
     var name by remember { mutableStateOf(vorhanden?.name ?: "") }
@@ -72,7 +73,7 @@ fun LebensmittelDialog(
     val proteinWert = protein.ifBlank { "0" }.parseGermanDouble()?.takeIf { it in 0.0..100.0 }
     val khWert = kh.ifBlank { "0" }.parseGermanDouble()?.takeIf { it in 0.0..100.0 }
     val fettWert = fett.ifBlank { "0" }.parseGermanDouble()?.takeIf { it in 0.0..100.0 }
-    val portionWert = portion.takeIf { it.isNotBlank() }?.parseGermanDouble()?.takeIf { it > 0 && it <= 2000 }
+    val portionWert = portion.takeIf { it.isNotBlank() }?.parseGermanDouble()?.takeIf { it > 0 && it <= 5000 }
     val portionKlar = portion.isBlank() ||
         (portionWert != null && portionName.isNotBlank() && portionName.trim() !in listOf(Mengen.GRAMM, Mengen.MILLILITER))
     val gueltig = name.isNotBlank() && kcalWert != null && proteinWert != null && khWert != null && fettWert != null && portionKlar
@@ -82,6 +83,7 @@ fun LebensmittelDialog(
         title = { Text(if (vorhanden == null) tr("Eigenes Lebensmittel", "Custom food") else tr("Lebensmittel bearbeiten", "Edit food")) },
         text = {
             Column(modifier = Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                hinweis?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.primary) }
                 Text(tr("Nährwerte je 100 g (bzw. 100 ml) — so stehen sie meist auf der Packung.", "Nutrition values per 100 g (or 100 ml), as usually printed on the packaging."), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Feld("Name", name, { name = it }, KeyboardType.Text, true)
                 Feld(tr("Kalorien (kcal)", "Calories (kcal)"), kcal, { kcal = it }, KeyboardType.Decimal, kcalWert != null || kcal.isEmpty())

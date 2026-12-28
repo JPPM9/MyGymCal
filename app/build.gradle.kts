@@ -19,8 +19,8 @@ android {
         applicationId = "com.trainingsapp.app"
         minSdk = 26
         targetSdk = 36
-        versionCode = 2
-        versionName = "0.2.0"
+        versionCode = 3
+        versionName = "0.3.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables.useSupportLibrary = true
@@ -113,6 +113,8 @@ dependencies {
     implementation(libs.kotlinx.coroutines.android)
     implementation(libs.kotlinx.serialization.json)
     implementation(libs.reorderable)
+    // Barcode-Scanner im Ernährungstagebuch (Apache 2.0), liest nur lokal von der Kamera.
+    implementation(libs.zxing.embedded)
     implementation(libs.vico.compose)
 
     testImplementation(libs.junit)

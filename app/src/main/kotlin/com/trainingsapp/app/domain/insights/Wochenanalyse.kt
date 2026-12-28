@@ -54,7 +54,7 @@ data class Wochenanalyse(
 /**
  * Wochenanalyse des Trainings: Einheiten, Sätze, Volumen, Stärke je Muskelgruppe, Rekorde und Ausdauer, jeweils mit
  * Tipp und Datengrundlage. Die Woche folgt dem Wochenrückblick der Ernährung. Neutral formuliert, keine Wertung und
- * keine medizinischen Aussagen; Ernährung bleibt außen vor.
+ * keine medizinischen Aussagen; von der Ernährung zählt nur, ob das Ziel ein Defizit ist.
  */
 object WochenanalyseRechner {
 
@@ -85,6 +85,8 @@ object WochenanalyseRechner {
         planGruppen: Set<MuscleGroup>,
         ziel: TrainingsZiel?,
         heute: LocalDate = LocalDate.now(),
+        /** Ziel „Cut“: Bei Rückgang gehört das Abnehmtempo zur Erklärung. */
+        imDefizit: Boolean = false,
     ): Wochenanalyse? {
         if (sessions.isEmpty()) return null
         val start = WochenrueckblickRechner.rueckblickWoche(heute)
@@ -116,7 +118,8 @@ object WochenanalyseRechner {
                     WochenHinweis(
                         WochenHinweisArt.RUECKGANG,
                         "${s.gruppe.anzeigename}: −${abs(s.prozent)} % (${s.detail()}).",
-                        tr("Halte $zielWoche das Gewicht der Vorwoche und achte auf genug Erholung zwischen den Einheiten.", "Keep the previous week's weight $zielWoche and get enough recovery between workouts."),
+                        tr("Halte $zielWoche das Gewicht der Vorwoche und achte auf genug Erholung zwischen den Einheiten.", "Keep the previous week's weight $zielWoche and get enough recovery between workouts.") +
+                            if (imDefizit) tr(" Du isst gerade im Defizit: Langsameres Abnehmen schont meist die Kraft.", " You are in a calorie deficit: losing weight more slowly usually protects strength.") else "",
                         grundlageStaerke,
                     ),
                 )

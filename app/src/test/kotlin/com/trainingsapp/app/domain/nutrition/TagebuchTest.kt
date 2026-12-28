@@ -20,6 +20,45 @@ class TagebuchTest {
     private fun eintrag(mahlzeit: Mahlzeit, kcal: Double, p: Double = 0.0, name: String = "x", gramm: Double = 100.0) =
         EssensEintrag(datum = tag, mahlzeit = mahlzeit, name = name, gramm = gramm, naehrwerte = Naehrwerte(kcal, p, 0.0, 0.0))
 
+    @Test fun kopieIstEinNeuerEintragAmZieltag() {
+        val alt = eintrag(Mahlzeit.FRUEHSTUECK, 100.0).copy(id = 7)
+        val neu = Tagebuch.kopie(listOf(alt, alt.copy(id = 8, name = "y")), tag.plusDays(1))
+        assertEquals(listOf(0L, 0L), neu.map { it.id })
+        assertEquals(listOf(tag.plusDays(1), tag.plusDays(1)), neu.map { it.datum })
+        assertEquals(listOf("x", "y"), neu.sortedBy { it.erstelltAm }.map { it.name })
+    }
+
+    @Test fun gerichtRechnetJe100gUndEinePortionIstDieGanzeMahlzeit() {
+        val gericht = Tagebuch.alsGericht(
+            " Müsli ",
+            listOf(eintrag(Mahlzeit.FRUEHSTUECK, 300.0, p = 10.0, gramm = 100.0), eintrag(Mahlzeit.FRUEHSTUECK, 100.0, p = 20.0, gramm = 300.0)),
+        )!!
+        assertEquals("Müsli", gericht.name)
+        assertEquals(100.0, gericht.je100g.kcal, 0.001)
+        assertEquals(7.5, gericht.je100g.protein, 0.001)
+        assertEquals(400.0, gericht.portionGramm!!, 0.001)
+    }
+
+    @Test fun gerichtOhneMengeGibtEsNicht() {
+        assertNull(Tagebuch.alsGericht("x", listOf(eintrag(Mahlzeit.SNACKS, 100.0, gramm = 0.0))))
+        assertNull(Tagebuch.alsGericht(" ", listOf(eintrag(Mahlzeit.SNACKS, 100.0))))
+        assertNull(Tagebuch.alsGericht("x", listOf(eintrag(Mahlzeit.SNACKS, 100.0, gramm = 5001.0))))
+    }
+
+    @Test fun proteinreicheMahlzeitenAb04gJeKg() {
+        val bilanz = Tagebuch.bilanz(listOf(eintrag(Mahlzeit.FRUEHSTUECK, 1.0, p = 32.0), eintrag(Mahlzeit.MITTAGESSEN, 1.0, p = 31.0)), null)
+        assertEquals(32, Tagebuch.proteinSchwelle(80.0))
+        assertEquals(1, Tagebuch.proteinMahlzeiten(bilanz, 32))
+        assertEquals(0, Tagebuch.proteinMahlzeiten(Tagebuch.bilanz(emptyList(), null), 0))
+    }
+
+    @Test fun schnellKorrekturBehaeltDieMakros() {
+        val schnell = Tagebuch.schnellKalorien(500.0, Mahlzeit.SNACKS, tag, protein = 30.0)
+        val neu = EintragKorrektur.schnellKalorienNeu(schnell, 600.0, Mahlzeit.SNACKS, tag)
+        assertEquals(600.0, neu.naehrwerte.kcal, 0.001)
+        assertEquals(30.0, neu.naehrwerte.protein, 0.001)
+    }
+
     @Test fun mengeWirdVonJe100gUmgerechnet() {
         val n = Tagebuch.fuerMenge(haferflocken.je100g, 60.0)
         assertEquals(222.0, n.kcal, 0.001)

@@ -68,6 +68,9 @@ Pick the look you like in the settings. Every design has a light and a dark vers
 
 - Calorie and macro targets for six goals, with a separate target for training days
 - Food diary with **more than 18,000 entries**: German and Swiss food databases, dishes and branded products
+- **Barcode scanner** for the bundled branded products, works offline
+- Log recent foods with one tap, repeat a meal from the day before, save a meal as a dish
+- Protein-rich meals at a glance, sort the search by protein
 - Your own foods, water tracking, other sports and activities
 
 ### 📈 Progress
@@ -80,6 +83,7 @@ Pick the look you like in the settings. Every design has a light and a dark vers
 ### 🔒 Your data
 
 - No account, no ads, no tracking, no internet permission
+- The camera is asked for only when you first scan a barcode, and no picture is saved or sent
 - Export and import as a JSON file (not encrypted), weekly automatic backup to a folder you choose
 - Optional read-only access to Health Connect
 - Home screen widget
@@ -127,5 +131,6 @@ Bundled content keeps its own licence, which the MIT License does not replace:
 | Photos | [WordPress Photo Directory](https://wordpress.org/photos), see [credits](licenses/Fotos-CC0.txt) | CC0 |
 | Font | [Barlow](https://github.com/jpt/barlow) | [SIL OFL 1.1](licenses/Barlow-OFL.txt) |
 | App icon | generated with Google Gemini | |
+| Barcode reading | [ZXing](https://github.com/zxing/zxing) and [ZXing Android Embedded](https://github.com/journeyapps/zxing-android-embedded) | Apache 2.0 |
 
 The app lists the same sources under Settings, "Sources & licences".

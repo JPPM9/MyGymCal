@@ -68,15 +68,58 @@ object Tagebuch {
         )
     }
 
-    /** „Schnell-Kalorien“: nur Energie, ohne Lebensmittel — Protein, Fett und Kohlenhydrate bleiben unbekannt (0). */
-    fun schnellKalorien(kcal: Double, mahlzeit: Mahlzeit, datum: LocalDate, name: String = "Schnell-Kalorien") =
+    /** „Schnell-Kalorien“: ohne Lebensmittel und Menge; Makros nur, wenn sie angegeben werden. */
+    fun schnellKalorien(
+        kcal: Double,
+        mahlzeit: Mahlzeit,
+        datum: LocalDate,
+        protein: Double = 0.0,
+        kohlenhydrate: Double = 0.0,
+        fett: Double = 0.0,
+        name: String = "Schnell-Kalorien",
+    ) =
         EssensEintrag(
             datum = datum,
             mahlzeit = mahlzeit,
             name = name,
             gramm = 0.0,
-            naehrwerte = Naehrwerte(kcal = kcal),
+            naehrwerte = Naehrwerte(kcal = kcal, protein = protein, fett = fett, kohlenhydrate = kohlenhydrate),
         )
+
+    /** „Wie am Vortag“: dieselben Einträge als neue Einträge für [datum]. */
+    fun kopie(eintraege: List<EssensEintrag>, datum: LocalDate): List<EssensEintrag> {
+        val jetzt = java.time.Instant.now()
+        // Die Millisekunden halten die Reihenfolge der Vorlage.
+        return eintraege.mapIndexed { i, e -> e.copy(id = 0, datum = datum, erstelltAm = jetzt.plusMillis(i.toLong())) }
+    }
+
+    /**
+     * Eine Mahlzeit als eigenes Gericht: Werte je 100 g aus der Summe, eine Portion = die ganze Mahlzeit.
+     * Null, sobald ein Eintrag keine Menge hat (Schnell-Kalorien), sonst wären die Werte je 100 g zu hoch.
+     */
+    fun alsGericht(name: String, eintraege: List<EssensEintrag>): Lebensmittel? {
+        if (name.isBlank() || eintraege.isEmpty() || eintraege.any { it.gramm <= 0 }) return null
+        val gramm = eintraege.sumOf { it.gramm }
+        if (gramm > 5000) return null // größte Portion, die sich bearbeiten lässt
+        val summe = eintraege.fold(Naehrwerte.NULL) { s, e -> s + e.naehrwerte }
+        return Lebensmittel(
+            name = name.trim(),
+            je100g = summe * (100.0 / gramm),
+            portionName = "Portion",
+            portionGramm = gramm,
+            standardEinheit = "Portion",
+            istFavorit = true,
+        )
+    }
+
+    /** Protein je Mahlzeit, ab dem sie als proteinreich zählt: 0,4 g je kg Körpergewicht. */
+    fun proteinSchwelle(gewichtKg: Double): Int = (gewichtKg * 0.4).roundToInt()
+
+    fun proteinMahlzeiten(bilanz: Tagesbilanz, schwelleGramm: Int): Int =
+        bilanz.jeMahlzeit.values.count { it.protein.roundToInt() >= schwelleGramm && it.protein > 0 }
+
+    /** Anteil der Kalorien aus Protein (4 kcal je g) — zum Sortieren „viel Protein“. */
+    fun proteinAnteil(je100g: Naehrwerte): Double = if (je100g.kcal > 0) je100g.protein * 4.0 / je100g.kcal else 0.0
 
     /** Zuletzt gegessene Lebensmittel: je Name nur der jüngste Eintrag, ohne Schnell-Kalorien. Neueste zuerst erwartet. */
     fun zuletztGegessen(eintraege: List<EssensEintrag>, max: Int = 20): List<EssensEintrag> =
@@ -112,6 +155,8 @@ class SuchIndex<T>(
 ) {
 
     private val normalisiert: Array<String> = Array(eintraege.size) { LebensmittelSuche.normalisiere(name(eintraege[it])) }
+
+    fun erstes(bedingung: (T) -> Boolean): T? = eintraege.firstOrNull(bedingung)
 
     /**
      * Treffer nach Güte: Name beginnt mit dem Suchwort (0), ein Wort im Namen beginnt damit (1), sonst enthalten (2);
