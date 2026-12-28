@@ -48,9 +48,9 @@ object EintragKorrektur {
         return neu.copy(id = eintrag.id, lebensmittelId = eintrag.lebensmittelId, erstelltAm = eintrag.erstelltAm)
     }
 
-    /** „Schnell-Kalorien“ korrigieren: nur kcal, Mahlzeit und Tag. */
+    /** „Schnell-Kalorien“ korrigieren: kcal, Mahlzeit und Tag; eingetragene Makros bleiben. */
     fun schnellKalorienNeu(eintrag: EssensEintrag, kcal: Double, mahlzeit: Mahlzeit, datum: LocalDate): EssensEintrag =
-        eintrag.copy(naehrwerte = Naehrwerte(kcal = kcal), mahlzeit = mahlzeit, datum = datum)
+        eintrag.copy(naehrwerte = eintrag.naehrwerte.copy(kcal = kcal), mahlzeit = mahlzeit, datum = datum)
 
     /**
      * Ein bestehender Eintrag mit den korrigierten Werten eines eigenen Lebensmittels: gleiche Menge, neue Nährwerte

@@ -1,5 +1,9 @@
 package com.trainingsapp.app.ui.feature.tagebuch
 
+import com.trainingsapp.app.core.designsystem.component.AuswahlChip
+import com.journeyapps.barcodescanner.ScanOptions
+import com.journeyapps.barcodescanner.ScanContract
+import androidx.activity.compose.rememberLauncherForActivityResult
 import com.trainingsapp.app.core.common.standardText
 import com.trainingsapp.app.core.common.tr
 import com.trainingsapp.app.core.common.formatTausend
@@ -75,6 +79,33 @@ fun LebensmittelSheet(
     // Eigenes Lebensmittel, das gerade korrigiert wird, und wie viele Einträge es nutzen.
     var bearbeiten by remember { mutableStateOf<Pair<Lebensmittel, Int>?>(null) }
     var dialog by remember { mutableStateOf<Dialog?>(null) }
+    // Nach einem Scan ohne Treffer: unter dieser Katalog-ID wird das neue Lebensmittel angelegt.
+    var scanId by rememberSaveable { mutableStateOf<String?>(null) }
+    var scanFehler by remember { mutableStateOf(false) }
+    // Wie oft in diesem Fenster per Plus eingetragen wurde, als kurze Rückmeldung.
+    var zuletztPlus by remember { mutableStateOf<String?>(null) }
+    var plusZahl by remember { mutableStateOf(0) }
+    val scanner = rememberLauncherForActivityResult(ScanContract()) { ergebnis ->
+        val code = ergebnis.contents ?: return@rememberLauncherForActivityResult
+        scanFehler = false
+        viewModel.sucheBarcode(code, onGefunden = { gewaehlt = it }) { neu ->
+            if (neu == null) {
+                scanFehler = true
+            } else {
+                scanId = neu
+                dialog = Dialog.EIGENES
+            }
+        }
+    }
+    val scannen = {
+        scanner.launch(
+            ScanOptions()
+                .setDesiredBarcodeFormats(ScanOptions.PRODUCT_CODE_TYPES)
+                .setPrompt(tr("Barcode auf der Packung in den Rahmen halten", "Hold the barcode on the package in the frame"))
+                .setBeepEnabled(false)
+                .setOrientationLocked(false),
+        )
+    }
     // Das Eingabefeld hält seinen Text selbst. Käme er erst über den (verzögerten) ViewModel-Zustand zurück,
     // gingen bei schnellem Tippen Zeichen verloren und der Cursor spränge.
     var eingabe by rememberSaveable { mutableStateOf("") }
@@ -96,6 +127,9 @@ fun LebensmittelSheet(
                 modifier = Modifier.fillMaxWidth().padding(top = Dimens.SpaceS),
                 placeholder = { Text(tr("Lebensmittel suchen, z. B. Haferflocken", "Search food (German names), e.g. Haferflocken"), color = MaterialTheme.colorScheme.onSurfaceVariant) },
                 leadingIcon = { Icon(AppIcons.Search, contentDescription = null) },
+                trailingIcon = {
+                    AppIconButton(onClick = scannen) { Icon(AppIcons.Scan, contentDescription = tr("Barcode scannen", "Scan barcode")) }
+                },
                 singleLine = true,
                 shape = pillenForm,
                 colors = appTextFieldColors(),
@@ -105,7 +139,15 @@ fun LebensmittelSheet(
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
             ) {
                 AppSecondaryButton(tr("Schnell-Kalorien", "Quick calories"), { dialog = Dialog.SCHNELL }, Modifier.weight(1f))
-                AppSecondaryButton(tr("Eigenes", "Custom"), { dialog = Dialog.EIGENES }, Modifier.weight(1f), icon = AppIcons.Add)
+                AppSecondaryButton(tr("Eigenes", "Custom"), { scanId = null; dialog = Dialog.EIGENES }, Modifier.weight(1f), icon = AppIcons.Add)
+            }
+            if (scanFehler) Hinweis(tr("Das war kein Produkt-Barcode.", "That was not a product barcode."))
+            zuletztPlus?.let { Hinweis(tr("Eingetragen: $it ($plusZahl in diesem Fenster)", "Logged: $it ($plusZahl in this window)")) }
+            val eintragenDirekt: (LebensmittelZeile) -> Unit = { zeile ->
+                viewModel.eintragen(zeile.lebensmittel, zeile.vorschlag, mahlzeit, datum, zeile.lebensmittel.istFavorit) {
+                    zuletztPlus = zeile.lebensmittel.name
+                    plusZahl++
+                }
             }
             val sucht = eingabe.isNotBlank()
             LazyColumn(modifier = Modifier.weight(1f)) {
@@ -116,20 +158,25 @@ fun LebensmittelSheet(
                     sucht && state.treffer.isEmpty() && state.suche == eingabe -> item {
                         Hinweis(tr("Keine Treffer. Versuche ein kürzeres Wort — oder lege das Lebensmittel mit „Eigenes“ selbst an.", "No results. Try a shorter German word, or create the food yourself with “Custom”."))
                     }
-                    sucht -> items(state.treffer, key = { it.lebensmittel.katalogId ?: "e${it.lebensmittel.id}" }) { zeile ->
-                        Zeile(zeile, { gewaehlt = zeile }) { l -> viewModel.zumBearbeiten(l) { bearbeiten = l to it } }
+                    sucht -> {
+                        item {
+                            AuswahlChip(tr("Viel Protein zuerst", "High protein first"), state.nachProtein, { viewModel.onNachProteinChange(!state.nachProtein) })
+                        }
+                        items(state.treffer, key = { it.lebensmittel.katalogId ?: "e${it.lebensmittel.id}" }) { zeile ->
+                            Zeile(zeile, { gewaehlt = zeile }) { l -> viewModel.zumBearbeiten(l) { bearbeiten = l to it } }
+                        }
                     }
                     else -> {
                         if (state.favoriten.isNotEmpty()) {
                             item { Ueberschrift(tr("Favoriten", "Favourites")) }
                             items(state.favoriten, key = { "f${it.lebensmittel.id}" }) { zeile ->
-                                Zeile(zeile, { gewaehlt = zeile }) { l -> viewModel.zumBearbeiten(l) { bearbeiten = l to it } }
+                                Zeile(zeile, { gewaehlt = zeile }, onPlus = { eintragenDirekt(zeile) }) { l -> viewModel.zumBearbeiten(l) { bearbeiten = l to it } }
                             }
                         }
                         if (state.zuletzt.isNotEmpty()) {
                             item { Ueberschrift(tr("Zuletzt gegessen", "Recently eaten")) }
                             items(state.zuletzt, key = { "z${it.lebensmittel.name}" }) { zeile ->
-                                Zeile(zeile, { gewaehlt = zeile }) { l -> viewModel.zumBearbeiten(l) { bearbeiten = l to it } }
+                                Zeile(zeile, { gewaehlt = zeile }, onPlus = { eintragenDirekt(zeile) }) { l -> viewModel.zumBearbeiten(l) { bearbeiten = l to it } }
                             }
                         }
                         if (state.favoriten.isEmpty() && state.zuletzt.isEmpty()) {
@@ -153,14 +200,15 @@ fun LebensmittelSheet(
     when (dialog) {
         Dialog.SCHNELL -> SchnellDialog(
             onAbbrechen = { dialog = null },
-            onEintragen = { kcal -> viewModel.schnellKalorien(kcal, mahlzeit, datum) { onDismiss() } },
+            onEintragen = { kcal, protein, kh, fett -> viewModel.schnellKalorien(kcal, protein, kh, fett, mahlzeit, datum) { onDismiss() } },
         )
         Dialog.EIGENES -> LebensmittelDialog(
             vorhanden = null,
             anzahlEintraege = 0,
+            hinweis = scanId?.let { tr("Barcode ${it.substringAfter(':')} ist nicht in der Datenbank. Lege das Produkt einmal an, beim nächsten Scan wird es gefunden.", "Barcode ${it.substringAfter(':')} is not in the database. Create the product once and the next scan finds it.") },
             onAbbrechen = { dialog = null },
             onSpeichern = { eingabe ->
-                viewModel.eigenesAnlegen(eingabe.name, eingabe.je100g, eingabe.portionName, eingabe.portionGramm) { zeile ->
+                viewModel.eigenesAnlegen(eingabe.name, eingabe.je100g, eingabe.portionName, eingabe.portionGramm, scanId) { zeile ->
                     dialog = null
                     gewaehlt = zeile
                 }
@@ -196,7 +244,7 @@ private fun Hinweis(text: String) {
 
 /** Eine Trefferzeile; eigene, gespeicherte Lebensmittel haben zusätzlich einen Stift zum Korrigieren. */
 @Composable
-private fun Zeile(zeile: LebensmittelZeile, onClick: () -> Unit, onBearbeiten: (Lebensmittel) -> Unit) {
+private fun Zeile(zeile: LebensmittelZeile, onClick: () -> Unit, onPlus: (() -> Unit)? = null, onBearbeiten: (Lebensmittel) -> Unit) {
     val n = zeile.lebensmittel.je100g
     val bearbeitbar = zeile.lebensmittel.quelle == LebensmittelQuelle.EIGEN && zeile.lebensmittel.id != 0L
     Row(
@@ -223,6 +271,11 @@ private fun Zeile(zeile: LebensmittelZeile, onClick: () -> Unit, onBearbeiten: (
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
+    }
+    if (onPlus != null) {
+        AppIconButton(onClick = onPlus) {
+            Icon(AppIcons.Add, contentDescription = tr("„${zeile.lebensmittel.name}“ sofort eintragen", "Log “${zeile.lebensmittel.name}” now"))
+        }
     }
     if (bearbeitbar) {
         AppIconButton(onClick = { onBearbeiten(zeile.lebensmittel) }) {
@@ -372,31 +425,34 @@ private fun PortionFelder(name: String?, gramm: Double?, onFestlegen: (String, D
 }
 
 @Composable
-private fun SchnellDialog(onAbbrechen: () -> Unit, onEintragen: (Double) -> Unit) {
+private fun SchnellDialog(onAbbrechen: () -> Unit, onEintragen: (kcal: Double, protein: Double, kohlenhydrate: Double, fett: Double) -> Unit) {
     var eingabe by remember { mutableStateOf("") }
+    var protein by remember { mutableStateOf("") }
+    var kh by remember { mutableStateOf("") }
+    var fett by remember { mutableStateOf("") }
+    fun gramm(text: String) = text.ifBlank { "0" }.parseGermanDouble()?.takeIf { it in 0.0..500.0 }
     val kcal = eingabe.parseGermanDouble()?.takeIf { it > 0 && it <= 5000 }
+    val p = gramm(protein)
+    val k = gramm(kh)
+    val f = gramm(fett)
+    val gueltig = kcal != null && p != null && k != null && f != null
     AlertDialog(
         onDismissRequest = onAbbrechen,
         title = { Text(tr("Schnell-Kalorien", "Quick calories")) },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text(
-                    tr("Nur Kalorien eintragen, ohne Lebensmittel — Protein, Kohlenhydrate und Fett bleiben dann unbekannt.", "Log calories only, without a food. Protein, carbs and fat stay unknown."),
+                    tr("Ohne Lebensmittel eintragen. Protein, Kohlenhydrate und Fett sind freiwillig.", "Log without a food. Protein, carbs and fat are optional."),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
-                OutlinedTextField(
-                    value = eingabe,
-                    onValueChange = { eingabe = it },
-                    label = { Text(tr("Kalorien (kcal)", "Calories (kcal)")) },
-                    singleLine = true,
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                    modifier = Modifier.fillMaxWidth(),
-                    colors = appTextFieldColors(),
-                )
+                Feld(tr("Kalorien (kcal)", "Calories (kcal)"), eingabe, { eingabe = it }, KeyboardType.Decimal, kcal != null || eingabe.isEmpty())
+                Feld("Protein (g)", protein, { protein = it }, KeyboardType.Decimal, p != null)
+                Feld(tr("Kohlenhydrate (g)", "Carbs (g)"), kh, { kh = it }, KeyboardType.Decimal, k != null)
+                Feld(tr("Fett (g)", "Fat (g)"), fett, { fett = it }, KeyboardType.Decimal, f != null)
             }
         },
-        confirmButton = { TextButton(enabled = kcal != null, onClick = { kcal?.let(onEintragen) }) { Text(tr("Eintragen", "Log")) } },
+        confirmButton = { TextButton(enabled = gueltig, onClick = { if (gueltig) onEintragen(kcal!!, p!!, k!!, f!!) }) { Text(tr("Eintragen", "Log")) } },
         dismissButton = { TextButton(onClick = onAbbrechen) { Text(tr("Abbrechen", "Cancel")) } },
     )
 }

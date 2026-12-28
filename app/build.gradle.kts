@@ -113,6 +113,8 @@ dependencies {
     implementation(libs.kotlinx.coroutines.android)
     implementation(libs.kotlinx.serialization.json)
     implementation(libs.reorderable)
+    // Barcode-Scanner im Ernährungstagebuch (Apache 2.0), liest nur lokal von der Kamera.
+    implementation(libs.zxing.embedded)
     implementation(libs.vico.compose)
 
     testImplementation(libs.junit)

@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
 
     <!-- Laufende Trainings-Benachrichtigung + "Pause vorbei". Wird kontextbezogen und nur einmal angefragt;
          ohne sie funktioniert alles weiter. -->
@@ -12,6 +13,11 @@
     <uses-permission android:name="android.permission.health.READ_STEPS" />
     <uses-permission android:name="android.permission.health.READ_WEIGHT" />
     <uses-permission android:name="android.permission.health.READ_SLEEP" />
+
+    <!-- Barcode-Scanner: wird erst beim ersten Scannen angefragt; die App läuft auch ohne Kamera. -->
+    <uses-permission android:name="android.permission.CAMERA" />
+    <uses-feature android:name="android.hardware.camera" android:required="false" />
+    <uses-feature android:name="android.hardware.camera.autofocus" android:required="false" />
 
     <queries>
         <package android:name="com.google.android.apps.healthdata" />
@@ -85,6 +91,11 @@
         <receiver
             android:name=".core.notification.PausenAlarmReceiver"
             android:exported="false" />
+        <!-- Der Scanner der Bibliothek steht sonst fest im Querformat. -->
+        <activity
+            android:name="com.journeyapps.barcodescanner.CaptureActivity"
+            android:screenOrientation="fullSensor"
+            tools:replace="android:screenOrientation" />
     </application>
 
 </manifest>

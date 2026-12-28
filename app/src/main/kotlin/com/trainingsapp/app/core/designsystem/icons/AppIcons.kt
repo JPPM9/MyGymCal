@@ -1,5 +1,6 @@
 package com.trainingsapp.app.core.designsystem.icons
 
+import androidx.compose.material.icons.outlined.QrCodeScanner
 import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.SwapHoriz
@@ -63,6 +64,7 @@ object AppIcons {
     val Duplicate = Icons.Outlined.ContentCopy
     val Swap = Icons.Outlined.SwapHoriz
     val Search = Icons.Outlined.Search
+    val Scan = Icons.Outlined.QrCodeScanner
     val Filter = Icons.Outlined.FilterList
     val Check = Icons.Outlined.Check
     val Close = Icons.Outlined.Close

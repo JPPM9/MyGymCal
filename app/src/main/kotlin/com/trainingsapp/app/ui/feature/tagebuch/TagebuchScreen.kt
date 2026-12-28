@@ -1,5 +1,12 @@
 package com.trainingsapp.app.ui.feature.tagebuch
 
+import com.trainingsapp.app.domain.nutrition.Tagebuch
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.AlertDialog
 import com.trainingsapp.app.core.common.standardText
 import com.trainingsapp.app.core.common.Sprache
 import com.trainingsapp.app.core.common.tr
@@ -91,6 +98,8 @@ fun TagebuchScreen(
     onZumRechner: () -> Unit,
     onAktivitaetEintragen: () -> Unit,
     onAktivitaetBearbeiten: (Aktivitaet) -> Unit,
+    onWieAmVortag: (Mahlzeit) -> Unit,
+    onAlsGericht: (String, List<EssensEintrag>) -> Unit,
 ) {
     val snackbarHostState = remember { SnackbarHostState() }
     LaunchedEffect(uiState.aktion?.nummer) {
@@ -126,7 +135,7 @@ fun TagebuchScreen(
                 item { Datumsleiste(uiState.datum, onTagVerschieben, onHeute) }
                 item { TagesBilanz(uiState.bilanz, uiState.zielHinweis, uiState.istHeute, uiState.verbrauch.verbrauchKcal, onZumRechner) }
                 item { WasserBlock(uiState.wasser, onTrinken, uiState.istHeute) }
-                item { MakroBlock(uiState.bilanz) }
+                item { MakroBlock(uiState.bilanz, uiState.proteinSchwelle) }
                 item {
                     MahlzeitenGruppe(
                         eintraege = uiState.eintraege,
@@ -135,6 +144,9 @@ fun TagebuchScreen(
                         onDuplizieren = onDuplizieren,
                         onHinzufuegen = onHinzufuegen,
                         onBearbeiten = onBearbeiten,
+                        vortag = uiState.vortag,
+                        onWieAmVortag = onWieAmVortag,
+                        onAlsGericht = onAlsGericht,
                     )
                 }
                 item { AktivitaetenBlock(uiState.verbrauch, onAktivitaetEintragen, onAktivitaetBearbeiten) }
@@ -329,12 +341,19 @@ private fun AktivitaetenBlock(
 
 /** Makros als Zeilen untereinander, nie nebeneinander: „Kohlenhydrate“ bricht auch bei Schrift 1,3 nicht ab. */
 @Composable
-private fun MakroBlock(bilanz: Tagesbilanz) {
+private fun MakroBlock(bilanz: Tagesbilanz, proteinSchwelle: Int?) {
     AppGruppe {
         AppSectionLabel(tr("Makros", "Macros"))
         MakroZeile("Protein", bilanz.gesamt.protein, bilanz.ziel?.proteinGramm)
         MakroZeile(tr("Kohlenhydrate", "Carbs"), bilanz.gesamt.kohlenhydrate, bilanz.ziel?.kohlenhydrateGramm)
         MakroZeile(tr("Fett", "Fat"), bilanz.gesamt.fett, bilanz.ziel?.fettGramm)
+        if (proteinSchwelle != null) {
+            Text(
+                tr("Proteinreiche Mahlzeiten: ${Tagebuch.proteinMahlzeiten(bilanz, proteinSchwelle)} von ${Mahlzeit.entries.size} (ab $proteinSchwelle g)", "Protein-rich meals: ${Tagebuch.proteinMahlzeiten(bilanz, proteinSchwelle)} of ${Mahlzeit.entries.size} (from $proteinSchwelle g)"),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
     }
 }
 
@@ -367,6 +386,9 @@ private fun MahlzeitenGruppe(
     onDuplizieren: (EssensEintrag) -> Unit,
     onHinzufuegen: (Mahlzeit) -> Unit,
     onBearbeiten: (EssensEintrag) -> Unit,
+    vortag: Map<Mahlzeit, List<EssensEintrag>>,
+    onWieAmVortag: (Mahlzeit) -> Unit,
+    onAlsGericht: (String, List<EssensEintrag>) -> Unit,
 ) {
     AppCard(modifier = Modifier.fillMaxWidth()) {
         Column(Modifier.padding(vertical = Dimens.SpaceL), verticalArrangement = Arrangement.spacedBy(Dimens.SpaceL)) {
@@ -379,6 +401,9 @@ private fun MahlzeitenGruppe(
                     onDuplizieren = onDuplizieren,
                     onHinzufuegen = { onHinzufuegen(mahlzeit) },
                     onBearbeiten = onBearbeiten,
+                    vortag = vortag[mahlzeit].orEmpty(),
+                    onWieAmVortag = { onWieAmVortag(mahlzeit) },
+                    onAlsGericht = onAlsGericht,
                 )
             }
         }
@@ -394,7 +419,11 @@ private fun MahlzeitBlock(
     onDuplizieren: (EssensEintrag) -> Unit,
     onHinzufuegen: () -> Unit,
     onBearbeiten: (EssensEintrag) -> Unit,
+    vortag: List<EssensEintrag>,
+    onWieAmVortag: () -> Unit,
+    onAlsGericht: (String, List<EssensEintrag>) -> Unit,
 ) {
+    var gerichtName by rememberSaveable { mutableStateOf<String?>(null) }
     Column {
         Row(
             modifier = Modifier.padding(horizontal = Dimens.SpaceL),
@@ -435,7 +464,36 @@ private fun MahlzeitBlock(
                 }
             }
         }
-        TextAktion(tr("Hinzufügen", "Add"), onClick = onHinzufuegen, modifier = Modifier.padding(horizontal = Dimens.SpaceL))
+        FlowRow(
+            modifier = Modifier.padding(horizontal = Dimens.SpaceL),
+            horizontalArrangement = Arrangement.spacedBy(Dimens.SpaceXs),
+            verticalArrangement = Arrangement.spacedBy(Dimens.SpaceXs),
+        ) {
+            TextAktion(tr("Hinzufügen", "Add"), onClick = onHinzufuegen)
+            if (eintraege.isEmpty() && vortag.isNotEmpty()) {
+                val kcalVortag = vortag.sumOf { it.naehrwerte.kcal }.roundToInt().formatTausend()
+                TextAktion(tr("Wie am Vortag · $kcalVortag kcal", "Same as the day before · $kcalVortag kcal"), onClick = onWieAmVortag)
+            }
+            if (eintraege.size > 1 && eintraege.all { it.gramm > 0 }) {
+                TextAktion(tr("Als Gericht speichern", "Save as dish"), onClick = { gerichtName = "" })
+            }
+        }
+    }
+    gerichtName?.let { name ->
+        AlertDialog(
+            onDismissRequest = { gerichtName = null },
+            title = { Text(tr("Als Gericht speichern", "Save as dish")) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(Dimens.SpaceXs)) {
+                    Text(tr("Alle Einträge dieser Mahlzeit werden zu einer Portion, die du mit einem Tipp wieder einträgst.", "All entries of this meal become one portion that you can log again with a single tap."), style = MaterialTheme.typography.bodySmall)
+                    Feld("Name", name, { gerichtName = it.take(60) }, KeyboardType.Text, true)
+                }
+            },
+            confirmButton = {
+                TextButton(enabled = name.isNotBlank(), onClick = { onAlsGericht(name, eintraege); gerichtName = null }) { Text(tr("Speichern", "Save")) }
+            },
+            dismissButton = { TextButton(onClick = { gerichtName = null }) { Text(tr("Abbrechen", "Cancel")) } },
+        )
     }
 }
 

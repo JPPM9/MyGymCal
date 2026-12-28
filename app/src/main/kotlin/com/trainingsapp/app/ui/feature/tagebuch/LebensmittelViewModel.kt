@@ -1,5 +1,7 @@
 package com.trainingsapp.app.ui.feature.tagebuch
 
+import kotlinx.coroutines.flow.first
+import com.trainingsapp.app.domain.nutrition.Barcode
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import android.os.SystemClock
@@ -48,6 +50,8 @@ data class LebensmittelUiState(
     val zuletzt: List<LebensmittelZeile> = emptyList(),
     /** Die Anfrage ist zu kurz für eine Suche. */
     val zuKurz: Boolean = false,
+    /** Treffer nach Proteinanteil statt nach Namensgüte. */
+    val nachProtein: Boolean = false,
 ) {
     val sucht: Boolean get() = suche.isNotBlank()
 }
@@ -60,11 +64,12 @@ class LebensmittelViewModel @Inject constructor(
 ) : ViewModel() {
 
     private val eingabe = MutableStateFlow("")
+    private val nachProtein = MutableStateFlow(false)
 
     // Der Index entsteht einmal im Hintergrund (meist schon beim Öffnen des Tagebuchs); bis dahin zeigt die Suche „wird geladen“.
     private val index = MutableStateFlow(suchdienst.bereit)
 
-    private data class Suchergebnis(val anfrage: String, val treffer: List<LebensmittelZeile>, val zuKurz: Boolean)
+    private data class Suchergebnis(val anfrage: String, val treffer: List<LebensmittelZeile>, val zuKurz: Boolean, val nachProtein: Boolean = false)
 
     /**
      * Die Suche läuft nach einer kurzen Tipp-Pause auf einem Hintergrund-Thread; eine neuere Eingabe bricht eine
@@ -74,10 +79,9 @@ class LebensmittelViewModel @Inject constructor(
         eingabe.debounce { if (it.isBlank()) 0L else TIPP_PAUSE_MS },
         index,
         tagebuchRepository.observeLebensmittel(),
-    ) { anfrage, idx, eigene -> Triple(anfrage, idx, eigene) }
-        .mapLatest { (anfrage, idx, eigene) ->
-            withContext(Dispatchers.Default) { suche(anfrage, idx, eigene) }
-        }
+        nachProtein,
+    ) { anfrage, idx, eigene, protein -> { suche(anfrage, idx, eigene, protein) } }
+        .mapLatest { rechnen -> withContext(Dispatchers.Default) { rechnen() } }
 
     private val vorgaben: Flow<Pair<List<LebensmittelZeile>, List<LebensmittelZeile>>> = combine(
         tagebuchRepository.observeLebensmittel(), tagebuchRepository.observeZuletzt(),
@@ -97,7 +101,7 @@ class LebensmittelViewModel @Inject constructor(
     }
 
     val uiState: StateFlow<LebensmittelUiState> = combine(suchergebnis, index, vorgaben) { ergebnis, idx, (favoriten, zuletzt) ->
-        LebensmittelUiState(ergebnis.anfrage, idx == null, ergebnis.treffer, favoriten, zuletzt, ergebnis.zuKurz)
+        LebensmittelUiState(ergebnis.anfrage, idx == null, ergebnis.treffer, favoriten, zuletzt, ergebnis.zuKurz, ergebnis.nachProtein)
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), LebensmittelUiState())
 
     init {
@@ -108,18 +112,31 @@ class LebensmittelViewModel @Inject constructor(
         eingabe.value = value
     }
 
-    private fun suche(anfrage: String, idx: SuchIndex<KatalogLebensmittel>?, eigene: List<Lebensmittel>): Suchergebnis {
+    fun onNachProteinChange(an: Boolean) {
+        nachProtein.value = an
+    }
+
+    private fun suche(anfrage: String, idx: SuchIndex<KatalogLebensmittel>?, eigene: List<Lebensmittel>, protein: Boolean): Suchergebnis {
         if (anfrage.isBlank()) return Suchergebnis(anfrage, emptyList(), zuKurz = false)
         if (LebensmittelSuche.normalisiere(anfrage).trim().length < MIN_ZEICHEN) return Suchergebnis(anfrage, emptyList(), zuKurz = true)
         // Eigene Lebensmittel stehen vor dem Katalog; was schon als eigene Zeile existiert, fehlt im Katalog-Teil.
         val vorhandeneIds = eigene.mapNotNull { it.katalogId }.toSet()
         val eigeneTreffer = LebensmittelSuche.suche(anfrage, eigene, { it.name }, max = 15)
             .map { LebensmittelZeile(it, Mengen.vorschlag(it)) }
-        val katalogTreffer = idx?.suche(anfrage, max = 60).orEmpty()
+        // Zum Sortieren nach Protein zählen mehr Treffer, sonst gäbe es nur die ersten 40 nach Namen.
+        val katalogTreffer = idx?.suche(anfrage, max = if (protein) 400 else 60).orEmpty()
             .filter { it.id !in vorhandeneIds }
+            .map { it.alsLebensmittel() }
+        val katalog = (if (protein) katalogTreffer.sortedByDescending { Tagebuch.proteinAnteil(it.je100g) } else katalogTreffer)
             .take(40)
-            .map { LebensmittelZeile(it.alsLebensmittel(), Mengen.vorschlag(it.alsLebensmittel())) }
-        return Suchergebnis(anfrage, eigeneTreffer + katalogTreffer, zuKurz = false)
+            .map { LebensmittelZeile(it, Mengen.vorschlag(it)) }
+        val treffer = eigeneTreffer + katalog
+        return Suchergebnis(
+            anfrage,
+            if (protein) treffer.sortedByDescending { Tagebuch.proteinAnteil(it.lebensmittel.je100g) } else treffer,
+            zuKurz = false,
+            nachProtein = protein,
+        )
     }
 
     /** Aus einem Eintrag, dessen Lebensmittel es nicht mehr gibt, wird die Nährwertangabe je 100 g zurückgerechnet. */
@@ -159,10 +176,27 @@ class LebensmittelViewModel @Inject constructor(
         }
     }
 
-    fun schnellKalorien(kcal: Double, mahlzeit: Mahlzeit, datum: LocalDate, onFertig: () -> Unit) {
+    /**
+     * Sucht einen gescannten Barcode, zuerst in den eigenen Lebensmitteln. [onUnbekannt] bekommt die Katalog-ID,
+     * unter der ein neu angelegtes Lebensmittel beim nächsten Scan gefunden wird.
+     */
+    fun sucheBarcode(code: String, onGefunden: (LebensmittelZeile) -> Unit, onUnbekannt: (String?) -> Unit) {
+        val schluessel = Barcode.schluessel(code) ?: return onUnbekannt(null)
+        viewModelScope.launch {
+            val gefunden = tagebuchRepository.observeLebensmittel().first().firstOrNull { Barcode.passt(it.katalogId, schluessel) }
+                ?: suchdienst.index().erstes { Barcode.passt(it.id, schluessel) }?.alsLebensmittel()
+            if (gefunden != null) {
+                onGefunden(LebensmittelZeile(gefunden, Mengen.vorschlag(gefunden)))
+            } else {
+                onUnbekannt(Barcode.EIGEN + code.trim())
+            }
+        }
+    }
+
+    fun schnellKalorien(kcal: Double, protein: Double, kohlenhydrate: Double, fett: Double, mahlzeit: Mahlzeit, datum: LocalDate, onFertig: () -> Unit) {
         if (!speicherSperre.erlaubt(SystemClock.elapsedRealtime())) return
         viewModelScope.launch {
-            tagebuchRepository.fuegeEintragHinzu(Tagebuch.schnellKalorien(kcal, mahlzeit, datum))
+            tagebuchRepository.fuegeEintragHinzu(Tagebuch.schnellKalorien(kcal, mahlzeit, datum, protein, kohlenhydrate, fett))
             onFertig()
         }
     }
@@ -173,12 +207,13 @@ class LebensmittelViewModel @Inject constructor(
         je100g: Naehrwerte,
         portionName: String?,
         portionGramm: Double?,
+        katalogId: String?,
         onAngelegt: (LebensmittelZeile) -> Unit,
     ) {
         if (!speicherSperre.erlaubt(SystemClock.elapsedRealtime())) return
         viewModelScope.launch {
             val gespeichert = tagebuchRepository.speichereLebensmittel(
-                Lebensmittel(name = name.trim(), je100g = je100g, portionName = portionName, portionGramm = portionGramm),
+                Lebensmittel(name = name.trim(), je100g = je100g, portionName = portionName, portionGramm = portionGramm, katalogId = katalogId),
             )
             onAngelegt(LebensmittelZeile(gespeichert, Mengen.vorschlag(gespeichert)))
         }

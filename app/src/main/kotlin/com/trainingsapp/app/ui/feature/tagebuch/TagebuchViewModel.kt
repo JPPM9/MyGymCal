@@ -1,5 +1,7 @@
 package com.trainingsapp.app.ui.feature.tagebuch
 
+import com.trainingsapp.app.domain.session.DoppeltippSperre
+import android.os.SystemClock
 import com.trainingsapp.app.core.common.standardText
 import com.trainingsapp.app.core.common.tr
 import androidx.lifecycle.ViewModel
@@ -40,13 +42,21 @@ import javax.inject.Inject
 import kotlin.math.roundToInt
 
 /** Was zuletzt mit einem Eintrag passiert ist — Grundlage der „Rückgängig“-Leiste. */
-data class EintragAktion(val nummer: Long, val art: Art, val eintrag: EssensEintrag) {
-    enum class Art { GELOESCHT, DUPLIZIERT }
+data class EintragAktion(
+    val nummer: Long,
+    val art: Art,
+    val eintrag: EssensEintrag,
+    /** Bei mehreren kopierten Einträgen bzw. beim Gericht: die IDs, die „Rückgängig“ entfernt. */
+    val ids: List<Long> = emptyList(),
+) {
+    enum class Art { GELOESCHT, DUPLIZIERT, KOPIERT, GERICHT }
 
     val text: String
         get() = when (art) {
             Art.GELOESCHT -> tr("„${standardText(eintrag.name)}“ gelöscht", "Deleted “${standardText(eintrag.name)}”")
             Art.DUPLIZIERT -> tr("„${standardText(eintrag.name)}“ dupliziert", "Duplicated “${standardText(eintrag.name)}”")
+            Art.KOPIERT -> tr("Vom Vortag übernommen (${ids.size})", "Copied from the day before (${ids.size})")
+            Art.GERICHT -> tr("„${eintrag.name}“ als Gericht gespeichert", "Saved “${eintrag.name}” as a dish")
         }
 }
 
@@ -83,6 +93,10 @@ data class TagebuchUiState(
     val aktion: EintragAktion? = null,
     /** Der Eintrag, der gerade korrigiert wird. */
     val bearbeitung: EintragBearbeitung? = null,
+    /** Die Einträge des Vortags, für „Wie am Vortag“. */
+    val vortag: Map<Mahlzeit, List<EssensEintrag>> = emptyMap(),
+    /** Ab so viel Gramm Protein zählt eine Mahlzeit als proteinreich; null ohne Körpergewicht. */
+    val proteinSchwelle: Int? = null,
 ) {
     val istHeute: Boolean get() = datum == LocalDate.now()
 }
@@ -111,7 +125,7 @@ class TagebuchViewModel @Inject constructor(
     private var aktionsZaehler = 0L
 
     /** Tagesziel aus dem Kalorienrechner: das gewählte Ziel, für heute mit Trainings-/Ruhetag-Aufteilung, plus Wasser-Richtwert. */
-    private data class ZielStand(val ziel: TagesZiel?, val hinweis: String?, val wasserZielMl: Int)
+    private data class ZielStand(val ziel: TagesZiel?, val hinweis: String?, val wasserZielMl: Int, val proteinSchwelle: Int?)
 
     private val zielHeute = combine(
         userProfileRepository.observeProfile(),
@@ -131,8 +145,9 @@ class TagebuchViewModel @Inject constructor(
         val ergebnis = profile?.let { CalorieCalculator.calculate(it, aktivitaeten, kontext.trainingstageProWoche) }
         val wasserZiel = ergebnis?.wasserbedarfLiter?.let { (it * 1000).roundToInt() } ?: WasserAnzeige.STANDARD_ZIEL_ML
         val empfehlung = ergebnis?.ziele?.firstOrNull { it.ziel == profile.aktivesZiel }
+        val schwelle = profile?.gewichtKg?.let { Tagebuch.proteinSchwelle(it) }
         if (empfehlung == null) {
-            ZielStand(null, null, wasserZiel)
+            ZielStand(null, null, wasserZiel, schwelle)
         } else {
             // Trainings-/Ruhetag kennen wir nur für heute — für andere Tage gilt der Wochendurchschnitt.
             val trainingstag = kontext.heuteIstTrainingstag.takeIf { tag == heute }
@@ -150,6 +165,7 @@ class TagebuchViewModel @Inject constructor(
                     else -> tr("Richtwert für einen Ruhetag", "Target for a rest day")
                 },
                 wasserZiel,
+                schwelle,
             )
         }
     }
@@ -176,11 +192,12 @@ class TagebuchViewModel @Inject constructor(
         combine(
             datum.flatMapLatest { tagebuchRepository.observeEintraege(it) },
             datum.flatMapLatest { waterRepository.observeMilliliter(it) },
-        ) { eintraege, ml -> eintraege to ml },
+            datum.flatMapLatest { tagebuchRepository.observeEintraege(it.minusDays(1)) },
+        ) { eintraege, ml, vortag -> Triple(eintraege, ml, vortag) },
         combine(zielHeute, verbrauch) { ziel, stand -> ziel to stand },
         aktion,
         bearbeitung,
-    ) { tag, (eintraege, wasserMl), (ziel, stand), letzteAktion, inBearbeitung ->
+    ) { tag, (eintraege, wasserMl, vortag), (ziel, stand), letzteAktion, inBearbeitung ->
         TagebuchUiState(
             datum = tag,
             bilanz = Tagebuch.bilanz(eintraege, ziel.ziel),
@@ -190,6 +207,8 @@ class TagebuchViewModel @Inject constructor(
             verbrauch = stand,
             aktion = letzteAktion,
             bearbeitung = inBearbeitung,
+            vortag = vortag.groupBy { it.mahlzeit },
+            proteinSchwelle = ziel.proteinSchwelle,
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), TagebuchUiState())
 
@@ -230,12 +249,38 @@ class TagebuchViewModel @Inject constructor(
         }
     }
 
+    private val kopierSperre = DoppeltippSperre()
+
+    /** Übernimmt eine Mahlzeit vom Vortag des angezeigten Tages. */
+    fun wieAmVortag(mahlzeit: Mahlzeit) {
+        val vorlage = uiState.value.vortag[mahlzeit].orEmpty()
+        if (vorlage.isEmpty() || !kopierSperre.erlaubt(SystemClock.elapsedRealtime())) return
+        val tag = datum.value
+        viewModelScope.launch {
+            val neu = Tagebuch.kopie(vorlage, tag)
+            val ids = neu.map { tagebuchRepository.fuegeEintragHinzu(it) }
+            aktion.value = EintragAktion(++aktionsZaehler, EintragAktion.Art.KOPIERT, neu.first(), ids)
+        }
+    }
+
+    /** Speichert eine Mahlzeit als eigenes Lebensmittel; es steht danach unter den Favoriten. */
+    fun alsGericht(name: String, eintraege: List<EssensEintrag>) {
+        val gericht = Tagebuch.alsGericht(name, eintraege) ?: return
+        if (!kopierSperre.erlaubt(SystemClock.elapsedRealtime())) return
+        viewModelScope.launch {
+            val id = tagebuchRepository.speichereLebensmittel(gericht).id
+            aktion.value = EintragAktion(++aktionsZaehler, EintragAktion.Art.GERICHT, eintraege.first().copy(name = gericht.name), listOf(id))
+        }
+    }
+
     fun rueckgaengig() {
         val letzte = aktion.value ?: return
         viewModelScope.launch {
             when (letzte.art) {
                 EintragAktion.Art.GELOESCHT -> tagebuchRepository.stelleEintragWiederHer(letzte.eintrag)
                 EintragAktion.Art.DUPLIZIERT -> tagebuchRepository.loescheEintrag(letzte.eintrag.id)
+                EintragAktion.Art.KOPIERT -> letzte.ids.forEach { tagebuchRepository.loescheEintrag(it) }
+                EintragAktion.Art.GERICHT -> letzte.ids.forEach { tagebuchRepository.loescheLebensmittel(it) }
             }
             aktion.value = null
         }

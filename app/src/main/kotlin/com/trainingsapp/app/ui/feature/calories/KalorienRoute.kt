@@ -82,6 +82,8 @@ private fun TagebuchRoute(umschalter: @Composable () -> Unit, onZumRechner: () -
         onZumRechner = onZumRechner,
         onAktivitaetEintragen = { aktivitaet = neueAktivitaet(uiState.datum) },
         onAktivitaetBearbeiten = { aktivitaet = it },
+        onWieAmVortag = viewModel::wieAmVortag,
+        onAlsGericht = viewModel::alsGericht,
     )
     aktivitaet?.let { AktivitaetEditor(it, onFertig = { aktivitaet = null }) }
     uiState.bearbeitung?.let { bearbeitung ->
