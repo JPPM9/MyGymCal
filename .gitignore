@@ -1,0 +1,17 @@
+*.iml
+.gradle
+/local.properties
+/.idea/
+.DS_Store
+/build
+/captures
+.externalNativeBuild
+.cxx
+/app/build
+.kotlin
+
+# Eigene Release-Schlüssel nie einchecken
+*.jks
+*.keystore
+
+__pycache__/

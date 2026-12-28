@@ -1,0 +1,70 @@
+{
+ "exportedAtEpochMillis": 1760000000000,
+ "exercises": [
+  {
+   "id": 1,
+   "name": "Bankdrücken",
+   "muskelgruppe": "BRUST",
+   "untergruppe": "Obere Brust",
+   "kategorie": "FREIHANTEL",
+   "notizen": "Notiz",
+   "istArchiviert": true,
+   "erstelltAmEpochMillis": 1760000000000
+  }
+ ],
+ "trainingPlans": [
+  {
+   "id": 1,
+   "name": "Beispiel",
+   "beschreibung": "Beschreibung",
+   "notizen": "Notiz",
+   "wochentage": [
+    "MONTAG"
+   ],
+   "istArchiviert": true,
+   "erstelltAmEpochMillis": 1760000000000,
+   "aktualisiertAmEpochMillis": 1760000000000
+  }
+ ],
+ "planExercises": [
+  {
+   "id": 1,
+   "planId": 1,
+   "exerciseId": 1,
+   "reihenfolge": 1,
+   "supersatzGruppe": 1,
+   "zielSaetze": 4,
+   "zielWiederholungen": "8-12",
+   "notizen": "Notiz"
+  }
+ ],
+ "workoutSessions": [
+  {
+   "id": 1,
+   "planId": 1,
+   "planName": "Push",
+   "startZeitEpochMillis": 1760000000000,
+   "endZeitEpochMillis": 1760000000000,
+   "dauerSekunden": 40,
+   "notizen": "Notiz",
+   "istAbgeschlossen": true
+  }
+ ],
+ "setEntries": [
+  {
+   "id": 1,
+   "sessionId": 1,
+   "exerciseId": 1,
+   "exerciseName": "Bankdrücken",
+   "satzNummer": 2,
+   "gewichtKg": 82.5,
+   "wiederholungen": 8,
+   "rpe": 8.5,
+   "rir": 2,
+   "supersatzGruppe": 1,
+   "timestampEpochMillis": 1760000000000,
+   "dauerSekunden": 40,
+   "istAufwaermsatz": true
+  }
+ ]
+}

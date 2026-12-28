@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<full-backup-content>
+    <!-- Lokale App-Daten (Room-DB) werden über die eigene Export/Import-Funktion gesichert,
+         nicht über das automatische Android-Backup. -->
+    <exclude domain="database" path="." />
+    <!-- Auch die Einstellungen (mit Profilnamen) wandern nur über Export/Import. -->
+    <exclude domain="file" path="datastore/" />
+    <!-- Ordner-Freigabe der automatischen Sicherung gilt nur auf diesem Gerät. -->
+    <exclude domain="sharedpref" path="auto_sicherung.xml" />
+</full-backup-content>

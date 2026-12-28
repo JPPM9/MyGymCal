@@ -1,0 +1,19 @@
+Open Food Facts — Auszug im Projekt (app/src/main/assets/lebensmittel_off.json)
+=====================================================================
+
+Dieser Auszug enthält Informationen aus Open Food Facts (https://world.openfoodfacts.org), einer von der
+Gemeinschaft gepflegten Datenbank für Lebensmittel. Die Datenbank steht unter der Open Database License (ODbL) 1.0,
+die einzelnen Inhalte unter der Database Contents License (DbCL) 1.0. Der volle Text der ODbL liegt in
+licenses/odbl-1.0.txt.
+
+Erzeugt mit tools/lebensmittel/build_off.py aus dem Datendump
+https://static.openfoodfacts.org/data/en.openfoodfacts.org.products.csv.gz: Produkte, die in Deutschland verkauft
+werden, mit vollständigen und stimmigen Nährwerten, die 10.000 meistgescannten. Übernommen sind nur Name, Marke,
+Barcode, Nährwerte je 100 g/ml, Portionsgröße und die Kennzeichnung flüssiger Produkte.
+
+Weil der Auszug eine abgeleitete Datenbank ist, steht er selbst unter der ODbL: Wer ihn weitergibt, nennt Open Food
+Facts als Quelle und gibt ihn unter denselben Bedingungen weiter. Das gilt für diese Datei, nicht für den
+Programmcode der App.
+
+Die Angaben stammen von Mitwirkenden und können Fehler enthalten — bei Allergien oder Unverträglichkeiten immer die
+Packung prüfen.

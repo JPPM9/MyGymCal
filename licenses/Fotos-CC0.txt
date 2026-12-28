@@ -1,0 +1,8 @@
+Fotos in app/src/main/res/drawable-nodpi (hero_*.webp)
+Quelle: WordPress Photo Directory, Lizenz CC0 1.0 (gemeinfrei, keine Namensnennung nötig).
+Abgerufen am 2026-12-26, auf 1080 x 640 zugeschnitten.
+
+hero_natur_fit  Sakin Shrestha     https://wordpress.org/photos/photo/2206a2acc0/
+hero_mono       Uttkrista Chhetri  https://wordpress.org/photos/photo/7866a4a6b0/  (in Graustufen)
+hero_natur      CHiSA              https://wordpress.org/photos/photo/2136b2c27c/
+hero_sport      diaz827            https://wordpress.org/photos/photo/8856a9e742/  (Markenlogos sichtbar; CC0 gilt nicht für Marken); aufgehellt

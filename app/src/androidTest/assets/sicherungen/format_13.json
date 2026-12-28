@@ -1,0 +1,216 @@
+{
+ "exportedAtEpochMillis": 1760000000000,
+ "exercises": [
+  {
+   "id": 1,
+   "name": "Bankdrücken",
+   "muskelgruppe": "BRUST",
+   "untergruppe": "Obere Brust",
+   "kategorie": "FREIHANTEL",
+   "notizen": "Notiz",
+   "istArchiviert": true,
+   "erstelltAmEpochMillis": 1760000000000,
+   "istZeitbasiert": true,
+   "geraet": "LANGHANTEL",
+   "anleitung": "Stange senken",
+   "katalogId": "k1"
+  }
+ ],
+ "trainingPlans": [
+  {
+   "id": 1,
+   "name": "Beispiel",
+   "beschreibung": "Beschreibung",
+   "notizen": "Notiz",
+   "wochentage": [
+    "MONTAG"
+   ],
+   "istArchiviert": true,
+   "erstelltAmEpochMillis": 1760000000000,
+   "aktualisiertAmEpochMillis": 1760000000000,
+   "inRotation": true
+  }
+ ],
+ "planExercises": [
+  {
+   "id": 1,
+   "planId": 1,
+   "exerciseId": 1,
+   "reihenfolge": 1,
+   "supersatzGruppe": 1,
+   "zielSaetze": 4,
+   "zielWiederholungen": "8-12",
+   "notizen": "Notiz",
+   "pausenSekunden": 90
+  }
+ ],
+ "workoutSessions": [
+  {
+   "id": 1,
+   "planId": 1,
+   "planName": "Push",
+   "startZeitEpochMillis": 1760000000000,
+   "endZeitEpochMillis": 1760000000000,
+   "dauerSekunden": 40,
+   "notizen": "Notiz",
+   "istAbgeschlossen": true
+  }
+ ],
+ "setEntries": [
+  {
+   "id": 1,
+   "sessionId": 1,
+   "exerciseId": 1,
+   "exerciseName": "Bankdrücken",
+   "satzNummer": 2,
+   "gewichtKg": 82.5,
+   "wiederholungen": 8,
+   "rpe": 8.5,
+   "rir": 2,
+   "supersatzGruppe": 1,
+   "timestampEpochMillis": 1760000000000,
+   "dauerSekunden": 40,
+   "istAufwaermsatz": true,
+   "satzTyp": "DROPSATZ"
+  }
+ ],
+ "userProfile": {
+  "geschlecht": "FRAU",
+  "alterJahre": 31,
+  "koerpergroesseCm": 171.0,
+  "gewichtKg": 82.5,
+  "zielgewichtKg": 66.0,
+  "koerperfettProzent": 24.0,
+  "muskelmasseKg": 27.0,
+  "bauchumfangCm": 74.0,
+  "halsumfangCm": 33.0,
+  "hueftumfangCm": 98.0,
+  "berufAktivitaet": "STEHEND",
+  "schritteProTag": 7000,
+  "schlafstundenProNacht": 7.5,
+  "aktivesZiel": "CUT",
+  "aktualisiertAmEpochMillis": 1760000000000,
+  "trainingsZiel": "FUSSBALL_ATHLETIK",
+  "einheitenProWoche": 3,
+  "erfahrung": "ANFAENGER",
+  "bevorzugteTage": "MONTAG,FREITAG",
+  "fussballTage": "DIENSTAG",
+  "minutenProEinheit": 60,
+  "ausruestung": "STUDIO",
+  "fokusMuskelgruppen": "BRUST"
+ },
+ "activities": [
+  {
+   "id": 1,
+   "sportart": "JOGGEN",
+   "stundenProWoche": 2.0,
+   "intensitaet": "INTENSIV"
+  }
+ ],
+ "bodyMetrics": [
+  {
+   "id": 1,
+   "datum": "2026-10-20",
+   "gewichtKg": 82.5,
+   "koerperfettProzent": 24.0,
+   "muskelmasseKg": 27.0,
+   "bauchumfangCm": 74.0,
+   "brustumfangCm": 101.0,
+   "armumfangCm": 36.0,
+   "oberschenkelumfangCm": 55.0,
+   "wadenumfangCm": 37.0,
+   "hueftumfangCm": 98.0,
+   "schulterumfangCm": 115.0,
+   "quelle": "RENPHO",
+   "notizen": "Notiz",
+   "erstelltAmEpochMillis": 1760000000000
+  }
+ ],
+ "goals": [
+  {
+   "id": 1,
+   "titel": "100 kg",
+   "typ": "UEBUNGS_PR",
+   "zielwert": 100.0,
+   "startwert": 80.0,
+   "einheit": "kg",
+   "exerciseId": 1,
+   "richtung": "ABWAERTS",
+   "aktuellerWertManuell": 90.0,
+   "zieldatumIso": "2027-03-01",
+   "notizen": "Notiz",
+   "istArchiviert": true,
+   "erstelltAmEpochMillis": 1760000000000,
+   "aktualisiertAmEpochMillis": 1760000000000
+  }
+ ],
+ "unlockedAchievements": [
+  {
+   "achievementId": "erste_einheit",
+   "freigeschaltetAmEpochMillis": 1760000000000
+  }
+ ],
+ "waterDays": [
+  {
+   "datum": "2026-10-20",
+   "milliliter": 1750
+  }
+ ],
+ "locations": [
+  {
+   "id": 1,
+   "name": "Beispiel",
+   "geraete": [
+    "LANGHANTEL"
+   ]
+  }
+ ],
+ "foodItems": [
+  {
+   "id": 1,
+   "name": "Beispiel",
+   "kcal100": 63.0,
+   "protein100": 11.0,
+   "fett100": 0.2,
+   "kh100": 4.0,
+   "ballast100": 1.0,
+   "zucker100": 3.0,
+   "portionGramm": 150.0,
+   "portionName": "Becher",
+   "standardEinheit": "g",
+   "quelle": "EIGEN",
+   "katalogId": "k1",
+   "istFavorit": true
+  }
+ ],
+ "foodEntries": [
+  {
+   "id": 1,
+   "datum": "2026-10-20",
+   "mahlzeit": "FRUEHSTUECK",
+   "foodId": 1,
+   "name": "Beispiel",
+   "gramm": 300.0,
+   "menge": 2.0,
+   "einheit": "kg",
+   "kcal": 360.0,
+   "protein": 33.0,
+   "fett": 0.6,
+   "kh": 12.0,
+   "erstelltAmEpochMillis": 1760000000000
+  }
+ ],
+ "activityLog": [
+  {
+   "id": 1,
+   "datum": "2026-10-20",
+   "sportart": "JOGGEN",
+   "minuten": 30,
+   "distanzKm": 5.2,
+   "intensitaet": "INTENSIV",
+   "kcal": 360,
+   "notiz": "Runde",
+   "erstelltAmEpochMillis": 1760000000000
+  }
+ ]
+}

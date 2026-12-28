@@ -1,0 +1,11 @@
+Uebungszeichnungen / exercise illustrations
+
+Lizenz / license: Creative Commons Attribution-ShareAlike 4.0 International (CC BY-SA 4.0)
+https://creativecommons.org/licenses/by-sa/4.0/
+
+- Workout Guide, (c) Bryl Lim: https://github.com/bryllim/workout-guide
+- Everkinetic (Ursprungszeichnungen / original artwork): https://github.com/everkinetic/data
+- Open Exercise Art, Alex Mollard: https://github.com/AlexMollard/Open-Exercise-Art
+- Aufbereitung als Pfaddaten / converted to path data: GymMane, https://github.com/InlitX/GymMane
+
+Aenderungen in dieser App / changes in this app: Auswahl der Zeichnungen, Einfaerbung in der Farbe des Designs.

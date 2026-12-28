@@ -1,0 +1,809 @@
+{
+  "formatVersion": 1,
+  "database": {
+    "version": 3,
+    "identityHash": "bab61e673fbde002bd26051550d73736",
+    "entities": [
+      {
+        "tableName": "exercises",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `name` TEXT NOT NULL, `muskelgruppe` TEXT NOT NULL, `untergruppe` TEXT, `kategorie` TEXT NOT NULL, `notizen` TEXT, `istArchiviert` INTEGER NOT NULL, `erstelltAm` INTEGER NOT NULL)",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "name",
+            "columnName": "name",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "muskelgruppe",
+            "columnName": "muskelgruppe",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "untergruppe",
+            "columnName": "untergruppe",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "kategorie",
+            "columnName": "kategorie",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "notizen",
+            "columnName": "notizen",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "istArchiviert",
+            "columnName": "istArchiviert",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "erstelltAm",
+            "columnName": "erstelltAm",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": true,
+          "columnNames": [
+            "id"
+          ]
+        }
+      },
+      {
+        "tableName": "training_plans",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `name` TEXT NOT NULL, `beschreibung` TEXT, `notizen` TEXT, `wochentage` TEXT NOT NULL, `istArchiviert` INTEGER NOT NULL, `erstelltAm` INTEGER NOT NULL, `aktualisiertAm` INTEGER NOT NULL)",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "name",
+            "columnName": "name",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "beschreibung",
+            "columnName": "beschreibung",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "notizen",
+            "columnName": "notizen",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "wochentage",
+            "columnName": "wochentage",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "istArchiviert",
+            "columnName": "istArchiviert",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "erstelltAm",
+            "columnName": "erstelltAm",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "aktualisiertAm",
+            "columnName": "aktualisiertAm",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": true,
+          "columnNames": [
+            "id"
+          ]
+        }
+      },
+      {
+        "tableName": "plan_exercises",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `planId` INTEGER NOT NULL, `exerciseId` INTEGER NOT NULL, `reihenfolge` INTEGER NOT NULL, `supersatzGruppe` INTEGER, `zielSaetze` INTEGER, `zielWiederholungen` TEXT, `notizen` TEXT, FOREIGN KEY(`planId`) REFERENCES `training_plans`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE , FOREIGN KEY(`exerciseId`) REFERENCES `exercises`(`id`) ON UPDATE NO ACTION ON DELETE RESTRICT )",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "planId",
+            "columnName": "planId",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "exerciseId",
+            "columnName": "exerciseId",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "reihenfolge",
+            "columnName": "reihenfolge",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "supersatzGruppe",
+            "columnName": "supersatzGruppe",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "zielSaetze",
+            "columnName": "zielSaetze",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "zielWiederholungen",
+            "columnName": "zielWiederholungen",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "notizen",
+            "columnName": "notizen",
+            "affinity": "TEXT"
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": true,
+          "columnNames": [
+            "id"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_plan_exercises_planId_reihenfolge",
+            "unique": false,
+            "columnNames": [
+              "planId",
+              "reihenfolge"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_plan_exercises_planId_reihenfolge` ON `${TABLE_NAME}` (`planId`, `reihenfolge`)"
+          },
+          {
+            "name": "index_plan_exercises_planId_supersatzGruppe",
+            "unique": false,
+            "columnNames": [
+              "planId",
+              "supersatzGruppe"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_plan_exercises_planId_supersatzGruppe` ON `${TABLE_NAME}` (`planId`, `supersatzGruppe`)"
+          },
+          {
+            "name": "index_plan_exercises_exerciseId",
+            "unique": false,
+            "columnNames": [
+              "exerciseId"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_plan_exercises_exerciseId` ON `${TABLE_NAME}` (`exerciseId`)"
+          }
+        ],
+        "foreignKeys": [
+          {
+            "table": "training_plans",
+            "onDelete": "CASCADE",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "planId"
+            ],
+            "referencedColumns": [
+              "id"
+            ]
+          },
+          {
+            "table": "exercises",
+            "onDelete": "RESTRICT",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "exerciseId"
+            ],
+            "referencedColumns": [
+              "id"
+            ]
+          }
+        ]
+      },
+      {
+        "tableName": "workout_sessions",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `planId` INTEGER, `planName` TEXT, `startZeit` INTEGER NOT NULL, `endZeit` INTEGER, `dauerSekunden` INTEGER, `notizen` TEXT, `istAbgeschlossen` INTEGER NOT NULL, FOREIGN KEY(`planId`) REFERENCES `training_plans`(`id`) ON UPDATE NO ACTION ON DELETE SET NULL )",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "planId",
+            "columnName": "planId",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "planName",
+            "columnName": "planName",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "startZeit",
+            "columnName": "startZeit",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "endZeit",
+            "columnName": "endZeit",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "dauerSekunden",
+            "columnName": "dauerSekunden",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "notizen",
+            "columnName": "notizen",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "istAbgeschlossen",
+            "columnName": "istAbgeschlossen",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": true,
+          "columnNames": [
+            "id"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_workout_sessions_planId",
+            "unique": false,
+            "columnNames": [
+              "planId"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_workout_sessions_planId` ON `${TABLE_NAME}` (`planId`)"
+          },
+          {
+            "name": "index_workout_sessions_startZeit",
+            "unique": false,
+            "columnNames": [
+              "startZeit"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_workout_sessions_startZeit` ON `${TABLE_NAME}` (`startZeit`)"
+          }
+        ],
+        "foreignKeys": [
+          {
+            "table": "training_plans",
+            "onDelete": "SET NULL",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "planId"
+            ],
+            "referencedColumns": [
+              "id"
+            ]
+          }
+        ]
+      },
+      {
+        "tableName": "set_entries",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `sessionId` INTEGER NOT NULL, `exerciseId` INTEGER NOT NULL, `exerciseName` TEXT NOT NULL, `satzNummer` INTEGER NOT NULL, `gewichtKg` REAL NOT NULL, `wiederholungen` INTEGER NOT NULL, `rpe` REAL, `rir` INTEGER, `supersatzGruppe` INTEGER, `timestamp` INTEGER NOT NULL, `dauerSekunden` INTEGER, `istAufwaermsatz` INTEGER NOT NULL, FOREIGN KEY(`sessionId`) REFERENCES `workout_sessions`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE , FOREIGN KEY(`exerciseId`) REFERENCES `exercises`(`id`) ON UPDATE NO ACTION ON DELETE RESTRICT )",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "sessionId",
+            "columnName": "sessionId",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "exerciseId",
+            "columnName": "exerciseId",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "exerciseName",
+            "columnName": "exerciseName",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "satzNummer",
+            "columnName": "satzNummer",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "gewichtKg",
+            "columnName": "gewichtKg",
+            "affinity": "REAL",
+            "notNull": true
+          },
+          {
+            "fieldPath": "wiederholungen",
+            "columnName": "wiederholungen",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "rpe",
+            "columnName": "rpe",
+            "affinity": "REAL"
+          },
+          {
+            "fieldPath": "rir",
+            "columnName": "rir",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "supersatzGruppe",
+            "columnName": "supersatzGruppe",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "timestamp",
+            "columnName": "timestamp",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "dauerSekunden",
+            "columnName": "dauerSekunden",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "istAufwaermsatz",
+            "columnName": "istAufwaermsatz",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": true,
+          "columnNames": [
+            "id"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_set_entries_sessionId",
+            "unique": false,
+            "columnNames": [
+              "sessionId"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_set_entries_sessionId` ON `${TABLE_NAME}` (`sessionId`)"
+          },
+          {
+            "name": "index_set_entries_exerciseId_timestamp",
+            "unique": false,
+            "columnNames": [
+              "exerciseId",
+              "timestamp"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_set_entries_exerciseId_timestamp` ON `${TABLE_NAME}` (`exerciseId`, `timestamp`)"
+          }
+        ],
+        "foreignKeys": [
+          {
+            "table": "workout_sessions",
+            "onDelete": "CASCADE",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "sessionId"
+            ],
+            "referencedColumns": [
+              "id"
+            ]
+          },
+          {
+            "table": "exercises",
+            "onDelete": "RESTRICT",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "exerciseId"
+            ],
+            "referencedColumns": [
+              "id"
+            ]
+          }
+        ]
+      },
+      {
+        "tableName": "user_profile",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER NOT NULL, `geschlecht` TEXT NOT NULL, `alterJahre` INTEGER, `koerpergroesseCm` REAL, `gewichtKg` REAL, `zielgewichtKg` REAL, `koerperfettProzent` REAL, `muskelmasseKg` REAL, `bauchumfangCm` REAL, `halsumfangCm` REAL, `hueftumfangCm` REAL, `berufAktivitaet` TEXT NOT NULL, `schritteProTag` INTEGER, `schlafstundenProNacht` REAL, `aktivesZiel` TEXT, `aktualisiertAm` INTEGER NOT NULL, PRIMARY KEY(`id`))",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "geschlecht",
+            "columnName": "geschlecht",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "alterJahre",
+            "columnName": "alterJahre",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "koerpergroesseCm",
+            "columnName": "koerpergroesseCm",
+            "affinity": "REAL"
+          },
+          {
+            "fieldPath": "gewichtKg",
+            "columnName": "gewichtKg",
+            "affinity": "REAL"
+          },
+          {
+            "fieldPath": "zielgewichtKg",
+            "columnName": "zielgewichtKg",
+            "affinity": "REAL"
+          },
+          {
+            "fieldPath": "koerperfettProzent",
+            "columnName": "koerperfettProzent",
+            "affinity": "REAL"
+          },
+          {
+            "fieldPath": "muskelmasseKg",
+            "columnName": "muskelmasseKg",
+            "affinity": "REAL"
+          },
+          {
+            "fieldPath": "bauchumfangCm",
+            "columnName": "bauchumfangCm",
+            "affinity": "REAL"
+          },
+          {
+            "fieldPath": "halsumfangCm",
+            "columnName": "halsumfangCm",
+            "affinity": "REAL"
+          },
+          {
+            "fieldPath": "hueftumfangCm",
+            "columnName": "hueftumfangCm",
+            "affinity": "REAL"
+          },
+          {
+            "fieldPath": "berufAktivitaet",
+            "columnName": "berufAktivitaet",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "schritteProTag",
+            "columnName": "schritteProTag",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "schlafstundenProNacht",
+            "columnName": "schlafstundenProNacht",
+            "affinity": "REAL"
+          },
+          {
+            "fieldPath": "aktivesZiel",
+            "columnName": "aktivesZiel",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "aktualisiertAm",
+            "columnName": "aktualisiertAm",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "id"
+          ]
+        }
+      },
+      {
+        "tableName": "user_activities",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `sportart` TEXT NOT NULL, `stundenProWoche` REAL NOT NULL, `intensitaet` TEXT NOT NULL)",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "sportart",
+            "columnName": "sportart",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "stundenProWoche",
+            "columnName": "stundenProWoche",
+            "affinity": "REAL",
+            "notNull": true
+          },
+          {
+            "fieldPath": "intensitaet",
+            "columnName": "intensitaet",
+            "affinity": "TEXT",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": true,
+          "columnNames": [
+            "id"
+          ]
+        }
+      },
+      {
+        "tableName": "body_metric_entries",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `datum` TEXT NOT NULL, `gewichtKg` REAL, `koerperfettProzent` REAL, `muskelmasseKg` REAL, `bauchumfangCm` REAL, `brustumfangCm` REAL, `armumfangCm` REAL, `oberschenkelumfangCm` REAL, `wadenumfangCm` REAL, `hueftumfangCm` REAL, `schulterumfangCm` REAL, `quelle` TEXT NOT NULL, `notizen` TEXT, `erstelltAm` INTEGER NOT NULL)",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "datum",
+            "columnName": "datum",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "gewichtKg",
+            "columnName": "gewichtKg",
+            "affinity": "REAL"
+          },
+          {
+            "fieldPath": "koerperfettProzent",
+            "columnName": "koerperfettProzent",
+            "affinity": "REAL"
+          },
+          {
+            "fieldPath": "muskelmasseKg",
+            "columnName": "muskelmasseKg",
+            "affinity": "REAL"
+          },
+          {
+            "fieldPath": "bauchumfangCm",
+            "columnName": "bauchumfangCm",
+            "affinity": "REAL"
+          },
+          {
+            "fieldPath": "brustumfangCm",
+            "columnName": "brustumfangCm",
+            "affinity": "REAL"
+          },
+          {
+            "fieldPath": "armumfangCm",
+            "columnName": "armumfangCm",
+            "affinity": "REAL"
+          },
+          {
+            "fieldPath": "oberschenkelumfangCm",
+            "columnName": "oberschenkelumfangCm",
+            "affinity": "REAL"
+          },
+          {
+            "fieldPath": "wadenumfangCm",
+            "columnName": "wadenumfangCm",
+            "affinity": "REAL"
+          },
+          {
+            "fieldPath": "hueftumfangCm",
+            "columnName": "hueftumfangCm",
+            "affinity": "REAL"
+          },
+          {
+            "fieldPath": "schulterumfangCm",
+            "columnName": "schulterumfangCm",
+            "affinity": "REAL"
+          },
+          {
+            "fieldPath": "quelle",
+            "columnName": "quelle",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "notizen",
+            "columnName": "notizen",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "erstelltAm",
+            "columnName": "erstelltAm",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": true,
+          "columnNames": [
+            "id"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_body_metric_entries_datum",
+            "unique": true,
+            "columnNames": [
+              "datum"
+            ],
+            "orders": [],
+            "createSql": "CREATE UNIQUE INDEX IF NOT EXISTS `index_body_metric_entries_datum` ON `${TABLE_NAME}` (`datum`)"
+          }
+        ]
+      },
+      {
+        "tableName": "goals",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `titel` TEXT NOT NULL, `typ` TEXT NOT NULL, `zielwert` REAL NOT NULL, `startwert` REAL NOT NULL, `einheit` TEXT NOT NULL, `exerciseId` INTEGER, `richtung` TEXT NOT NULL, `aktuellerWertManuell` REAL, `zieldatum` TEXT, `notizen` TEXT, `istArchiviert` INTEGER NOT NULL, `erstelltAm` INTEGER NOT NULL, `aktualisiertAm` INTEGER NOT NULL, FOREIGN KEY(`exerciseId`) REFERENCES `exercises`(`id`) ON UPDATE NO ACTION ON DELETE SET NULL )",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "titel",
+            "columnName": "titel",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "typ",
+            "columnName": "typ",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "zielwert",
+            "columnName": "zielwert",
+            "affinity": "REAL",
+            "notNull": true
+          },
+          {
+            "fieldPath": "startwert",
+            "columnName": "startwert",
+            "affinity": "REAL",
+            "notNull": true
+          },
+          {
+            "fieldPath": "einheit",
+            "columnName": "einheit",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "exerciseId",
+            "columnName": "exerciseId",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "richtung",
+            "columnName": "richtung",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "aktuellerWertManuell",
+            "columnName": "aktuellerWertManuell",
+            "affinity": "REAL"
+          },
+          {
+            "fieldPath": "zieldatum",
+            "columnName": "zieldatum",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "notizen",
+            "columnName": "notizen",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "istArchiviert",
+            "columnName": "istArchiviert",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "erstelltAm",
+            "columnName": "erstelltAm",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "aktualisiertAm",
+            "columnName": "aktualisiertAm",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": true,
+          "columnNames": [
+            "id"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_goals_exerciseId",
+            "unique": false,
+            "columnNames": [
+              "exerciseId"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_goals_exerciseId` ON `${TABLE_NAME}` (`exerciseId`)"
+          }
+        ],
+        "foreignKeys": [
+          {
+            "table": "exercises",
+            "onDelete": "SET NULL",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "exerciseId"
+            ],
+            "referencedColumns": [
+              "id"
+            ]
+          }
+        ]
+      }
+    ],
+    "setupQueries": [
+      "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, 'bab61e673fbde002bd26051550d73736')"
+    ]
+  }
+}

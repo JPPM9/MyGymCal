@@ -1,0 +1,132 @@
+{
+ "exportedAtEpochMillis": 1760000000000,
+ "exercises": [
+  {
+   "id": 1,
+   "name": "Bankdrücken",
+   "muskelgruppe": "BRUST",
+   "untergruppe": "Obere Brust",
+   "kategorie": "FREIHANTEL",
+   "notizen": "Notiz",
+   "istArchiviert": true,
+   "erstelltAmEpochMillis": 1760000000000
+  }
+ ],
+ "trainingPlans": [
+  {
+   "id": 1,
+   "name": "Beispiel",
+   "beschreibung": "Beschreibung",
+   "notizen": "Notiz",
+   "wochentage": [
+    "MONTAG"
+   ],
+   "istArchiviert": true,
+   "erstelltAmEpochMillis": 1760000000000,
+   "aktualisiertAmEpochMillis": 1760000000000
+  }
+ ],
+ "planExercises": [
+  {
+   "id": 1,
+   "planId": 1,
+   "exerciseId": 1,
+   "reihenfolge": 1,
+   "supersatzGruppe": 1,
+   "zielSaetze": 4,
+   "zielWiederholungen": "8-12",
+   "notizen": "Notiz"
+  }
+ ],
+ "workoutSessions": [
+  {
+   "id": 1,
+   "planId": 1,
+   "planName": "Push",
+   "startZeitEpochMillis": 1760000000000,
+   "endZeitEpochMillis": 1760000000000,
+   "dauerSekunden": 40,
+   "notizen": "Notiz",
+   "istAbgeschlossen": true
+  }
+ ],
+ "setEntries": [
+  {
+   "id": 1,
+   "sessionId": 1,
+   "exerciseId": 1,
+   "exerciseName": "Bankdrücken",
+   "satzNummer": 2,
+   "gewichtKg": 82.5,
+   "wiederholungen": 8,
+   "rpe": 8.5,
+   "rir": 2,
+   "supersatzGruppe": 1,
+   "timestampEpochMillis": 1760000000000,
+   "dauerSekunden": 40,
+   "istAufwaermsatz": true
+  }
+ ],
+ "userProfile": {
+  "geschlecht": "FRAU",
+  "alterJahre": 31,
+  "koerpergroesseCm": 171.0,
+  "gewichtKg": 82.5,
+  "zielgewichtKg": 66.0,
+  "koerperfettProzent": 24.0,
+  "muskelmasseKg": 27.0,
+  "bauchumfangCm": 74.0,
+  "halsumfangCm": 33.0,
+  "hueftumfangCm": 98.0,
+  "berufAktivitaet": "STEHEND",
+  "schritteProTag": 7000,
+  "schlafstundenProNacht": 7.5,
+  "aktivesZiel": "CUT",
+  "aktualisiertAmEpochMillis": 1760000000000
+ },
+ "activities": [
+  {
+   "id": 1,
+   "sportart": "JOGGEN",
+   "stundenProWoche": 2.0,
+   "intensitaet": "INTENSIV"
+  }
+ ],
+ "bodyMetrics": [
+  {
+   "id": 1,
+   "datum": "2026-10-20",
+   "gewichtKg": 82.5,
+   "koerperfettProzent": 24.0,
+   "muskelmasseKg": 27.0,
+   "bauchumfangCm": 74.0,
+   "brustumfangCm": 101.0,
+   "armumfangCm": 36.0,
+   "oberschenkelumfangCm": 55.0,
+   "wadenumfangCm": 37.0,
+   "hueftumfangCm": 98.0,
+   "schulterumfangCm": 115.0,
+   "quelle": "RENPHO",
+   "notizen": "Notiz",
+   "erstelltAmEpochMillis": 1760000000000
+  }
+ ],
+ "goals": [
+  {
+   "id": 1,
+   "titel": "100 kg",
+   "typ": "UEBUNGS_PR",
+   "zielwert": 100.0,
+   "startwert": 80.0,
+   "einheit": "kg",
+   "exerciseId": 1,
+   "richtung": "ABWAERTS",
+   "aktuellerWertManuell": 90.0,
+   "zieldatumIso": "2027-03-01",
+   "notizen": "Notiz",
+   "istArchiviert": true,
+   "erstelltAmEpochMillis": 1760000000000,
+   "aktualisiertAmEpochMillis": 1760000000000
+  }
+ ]
+}

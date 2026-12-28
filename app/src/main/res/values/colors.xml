@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Muss zu background in core/designsystem/theme/Color.kt passen. -->
+    <color name="app_background">#F5F3EF</color>
+    <!-- Widget: folgt dem Hell/Dunkel des Handys, nicht dem gewählten Design. -->
+    <color name="widget_flaeche">#F5F3EF</color>
+    <color name="widget_text">#1E1C1A</color>
+    <color name="widget_text_leise">#5F5A53</color>
+</resources>

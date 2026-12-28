@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- Laufende Trainings-Benachrichtigung + "Pause vorbei". Wird kontextbezogen und nur einmal angefragt;
+         ohne sie funktioniert alles weiter. -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+
+    <!-- Normale Berechtigung (kein Dialog): kurzes Vibrieren, wenn die Pause vorbei ist. -->
+    <uses-permission android:name="android.permission.VIBRATE" />
+
+    <!-- Health Connect: nur LESEN (Schritte, Gewicht, Schlaf). Die App schreibt nie dorthin. -->
+    <uses-permission android:name="android.permission.health.READ_STEPS" />
+    <uses-permission android:name="android.permission.health.READ_WEIGHT" />
+    <uses-permission android:name="android.permission.health.READ_SLEEP" />
+
+    <queries>
+        <package android:name="com.google.android.apps.healthdata" />
+    </queries>
+
+    <application
+        android:name=".TrainingsApp"
+        android:allowBackup="true"
+        android:dataExtractionRules="@xml/data_extraction_rules"
+        android:fullBackupContent="@xml/backup_rules"
+        android:icon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
+        android:roundIcon="@mipmap/ic_launcher_round"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.TrainingsApp">
+        <activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:theme="@style/Theme.TrainingsApp">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <!-- Health Connect fragt hier nach, wozu die App die Daten braucht (Android 13 und älter). -->
+        <activity
+            android:name=".ui.feature.health.GesundheitsHinweisActivity"
+            android:exported="true"
+            android:theme="@style/Theme.TrainingsApp">
+            <intent-filter>
+                <action android:name="androidx.health.ACTION_SHOW_PERMISSIONS_RATIONALE" />
+            </intent-filter>
+        </activity>
+
+        <!-- Android 14+: derselbe Hinweis über die Berechtigungsübersicht des Systems. -->
+        <activity-alias
+            android:name="ViewPermissionUsageActivity"
+            android:exported="true"
+            android:permission="android.permission.START_VIEW_PERMISSION_USAGE"
+            android:targetActivity=".ui.feature.health.GesundheitsHinweisActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW_PERMISSION_USAGE" />
+                <category android:name="android.intent.category.HEALTH_PERMISSIONS" />
+            </intent-filter>
+        </activity-alias>
+
+        <!-- Gibt das geteilte Monatsbild an die gewählte App weiter, sonst nichts. -->
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.dateien"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/geteilte_dateien" />
+        </provider>
+
+        <!-- Startbildschirm-Widget. Nur das System und die App selbst dürfen es anstoßen. -->
+        <receiver
+            android:name=".ui.widget.HeuteWidget"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_heute_info" />
+        </receiver>
+
+        <receiver
+            android:name=".core.notification.PausenAlarmReceiver"
+            android:exported="false" />
+    </application>
+
+</manifest>
