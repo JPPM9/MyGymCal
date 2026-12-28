@@ -12,7 +12,9 @@
 
 **A workout log and calorie tracker in one app, fully offline.**
 
-[Screenshots](#screenshots) · [Designs](#six-designs) · [Features](#features) · [Build](#build) · [Licence](#licence)
+<a href="https://github.com/JPPM9/MyGymCal/releases/latest"><img src="https://img.shields.io/badge/download-APK-f0b65a?style=for-the-badge&logo=android&logoColor=white&labelColor=1a1512" alt="Download the APK"></a>
+
+[Download](#download) · [Screenshots](#screenshots) · [Designs](#six-designs) · [Features](#features) · [Build](#build) · [Licence](#licence)
 
 </div>
 
@@ -21,6 +23,12 @@
 Many fitness apps want an account, a subscription and your data on their servers. MyGymCal wants none of that.
 It does not even have the permission to use the internet, so your workouts, meals and body data stay on your phone.
 You can export everything as a file whenever you like.
+
+## Download
+
+Get the APK from the [latest release](https://github.com/JPPM9/MyGymCal/releases/latest), open it on your phone and allow your browser or file
+manager to install apps when Android asks. Android 8.0 or newer. There is no update check inside the app,
+because it has no internet access; new versions appear on the release page.
 
 ## Screenshots
 
