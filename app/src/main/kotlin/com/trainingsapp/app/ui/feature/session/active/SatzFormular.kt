@@ -204,7 +204,7 @@ internal fun AddSetForm(
             )
             if (hakenSichtbar) GespeichertHaken(Modifier.matchParentSize())
         }
-        TextAktion(if (mehr) tr("Weniger", "Less") else tr("Mehr: Satzart, RPE/RIR", "More: set type, RPE/RIR"), onClick = { mehr = !mehr })
+        TextAktion(if (mehr) tr("Weniger", "Less") else tr("Mehr: Satzart, RPE/RIR", "More: set type, RPE/RIR"), onClick = { mehr = !mehr }, modifier = Modifier.padding(top = 8.dp))
         AnimatedVisibility(
             visible = mehr,
             enter = Motion.aufklappen(animAktiv),
