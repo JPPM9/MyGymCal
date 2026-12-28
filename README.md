@@ -1,29 +1,81 @@
-# MyGymCal
+<div align="center">
 
-A private, offline Android app for strength training and calorie tracking.
-No internet permission, no account, no ads, no tracking: your data stays on your phone.
+<img src="docs/banner.png" width="100%" alt="MyGymCal: gym log and calorie tracker that never leaves your phone">
 
-The interface is available in German and English. Code comments and identifiers are German,
-and the project and package names still say `TrainingsApp`.
+<p>
+<img src="https://img.shields.io/badge/Android-8.0%2B-f0b65a?style=flat-square&labelColor=1a1512" alt="Android 8.0 or newer">
+<img src="https://img.shields.io/badge/Kotlin-Jetpack%20Compose-f0b65a?style=flat-square&labelColor=1a1512" alt="Kotlin and Jetpack Compose">
+<img src="https://img.shields.io/badge/internet%20permission-none-f0b65a?style=flat-square&labelColor=1a1512" alt="No internet permission">
+<img src="https://img.shields.io/badge/languages-DE%20%7C%20EN-f0b65a?style=flat-square&labelColor=1a1512" alt="German and English">
+<img src="https://img.shields.io/badge/licence-MIT-f0b65a?style=flat-square&labelColor=1a1512" alt="MIT licence">
+</p>
 
-| Home | Workout | Statistics | Food diary |
-|---|---|---|---|
-| <img src="docs/screenshots/start.png" width="200" alt="Home screen"> | <img src="docs/screenshots/workout.png" width="200" alt="Logging a set"> | <img src="docs/screenshots/stats.png" width="200" alt="Training statistics"> | <img src="docs/screenshots/food.png" width="200" alt="Food diary"> |
+**A workout log and calorie tracker in one app, fully offline.**
 
-Screenshots show made-up example data.
+[Screenshots](#screenshots) · [Designs](#six-designs) · [Features](#features) · [Build](#build) · [Licence](#licence)
+
+</div>
+
+## Why MyGymCal
+
+Many fitness apps want an account, a subscription and your data on their servers. MyGymCal wants none of that.
+It does not even have the permission to use the internet, so your workouts, meals and body data stay on your phone.
+You can export everything as a file whenever you like.
+
+## Screenshots
+
+| Home | Workout | Exercise guide |
+|:---:|:---:|:---:|
+| <img src="docs/screenshots/start.png" width="240" alt="Home"> | <img src="docs/screenshots/workout.png" width="240" alt="Workout"> | <img src="docs/screenshots/exercise.png" width="240" alt="Exercise guide"> |
+
+| Food diary | Statistics | League |
+|:---:|:---:|:---:|
+| <img src="docs/screenshots/food.png" width="240" alt="Food diary"> | <img src="docs/screenshots/stats.png" width="240" alt="Statistics"> | <img src="docs/screenshots/league.png" width="240" alt="League"> |
+
+<sub>All screenshots show made-up example data.</sub>
+
+## Six designs
+
+Pick the look you like in the settings. Every design has a light and a dark version, and you can change the accent colour.
+
+| Calm | Glass | Sport |
+|:---:|:---:|:---:|
+| <img src="docs/designs/calm.png" width="200" alt="Calm"> | <img src="docs/designs/glass.png" width="200" alt="Glass"> | <img src="docs/designs/sport.png" width="200" alt="Sport"> |
+
+| Nature | NatureFit | MonoFit |
+|:---:|:---:|:---:|
+| <img src="docs/designs/nature.png" width="200" alt="Nature"> | <img src="docs/designs/naturefit.png" width="200" alt="NatureFit"> | <img src="docs/designs/monofit.png" width="200" alt="MonoFit"> |
 
 ## Features
 
-- Training plans, workout logging with rest timer, history and statistics
-- Exercise catalogue with drawings and a body map
-- Calorie calculator, food diary (German and Swiss food databases, dishes, branded products), water
-- Body measurements and goals, including CSV import from Renpho scales
-- Levels and a weekly league against simulated rivals
-- Optional read-only access to Health Connect
-- Backup export and import as a JSON file (not encrypted), automatic backup to a folder
-- Home screen widget and six designs
+### 🏋️ Training
 
-Android 8.0 (API 26) or newer.
+- Plans for the days you train, with plan suggestions and supersets
+- **739 exercises** with instructions, drawings for many of them
+- Guided workouts: last weights filled in, a suggestion for the next step, rest timer with notification
+- Warm-up sets, set types, RPE and RIR, plate calculator
+- Swap or add exercises while you train, keep separate training locations
+
+### 🍎 Nutrition
+
+- Calorie and macro targets for six goals, with a separate target for training days
+- Food diary with **more than 18,000 entries**: German and Swiss food databases, dishes and branded products
+- Your own foods, water tracking, other sports and activities
+
+### 📈 Progress
+
+- History, records, streaks and statistics, muscle statistics on a body map
+- Weekly review and a monthly recap you can share as a picture
+- Levels, weekly challenges and a league against simulated rivals
+- Body weight and measurements with goals, CSV import from Renpho scales
+
+### 🔒 Your data
+
+- No account, no ads, no tracking, no internet permission
+- Export and import as a JSON file (not encrypted), weekly automatic backup to a folder you choose
+- Optional read-only access to Health Connect
+- Home screen widget
+
 
 ## Build
 
