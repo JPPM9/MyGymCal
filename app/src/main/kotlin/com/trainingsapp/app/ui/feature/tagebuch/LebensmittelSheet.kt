@@ -1,5 +1,7 @@
 package com.trainingsapp.app.ui.feature.tagebuch
 
+import androidx.activity.result.contract.ActivityResultContracts
+import com.trainingsapp.app.domain.nutrition.Barcode
 import com.trainingsapp.app.core.designsystem.component.AuswahlChip
 import com.journeyapps.barcodescanner.ScanOptions
 import com.journeyapps.barcodescanner.ScanContract
@@ -86,7 +88,7 @@ fun LebensmittelSheet(
     var zuletztPlus by remember { mutableStateOf<String?>(null) }
     var plusZahl by remember { mutableStateOf(0) }
     val scanner = rememberLauncherForActivityResult(ScanContract()) { ergebnis ->
-        val code = ergebnis.contents ?: return@rememberLauncherForActivityResult
+        val code = Barcode.ausgeschrieben(ergebnis.contents ?: return@rememberLauncherForActivityResult, ergebnis.formatName)
         scanFehler = false
         viewModel.sucheBarcode(code, onGefunden = { gewaehlt = it }) { neu ->
             if (neu == null) {
@@ -97,14 +99,21 @@ fun LebensmittelSheet(
             }
         }
     }
-    val scannen = {
-        scanner.launch(
+    var ohneKamera by remember { mutableStateOf(false) }
+    // Selbst fragen: Bei „Ablehnen“ meldet die Bibliothek sonst einen Kamerafehler auf Englisch.
+    val kamera = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { erlaubt ->
+        ohneKamera = !erlaubt
+        if (erlaubt) scanner.launch(
             ScanOptions()
                 .setDesiredBarcodeFormats(ScanOptions.PRODUCT_CODE_TYPES)
                 .setPrompt(tr("Barcode auf der Packung in den Rahmen halten", "Hold the barcode on the package in the frame"))
                 .setBeepEnabled(false)
                 .setOrientationLocked(false),
         )
+    }
+    val scannen = {
+        scanFehler = false
+        kamera.launch(android.Manifest.permission.CAMERA)
     }
     // Das Eingabefeld hält seinen Text selbst. Käme er erst über den (verzögerten) ViewModel-Zustand zurück,
     // gingen bei schnellem Tippen Zeichen verloren und der Cursor spränge.
@@ -142,6 +151,7 @@ fun LebensmittelSheet(
                 AppSecondaryButton(tr("Eigenes", "Custom"), { scanId = null; dialog = Dialog.EIGENES }, Modifier.weight(1f), icon = AppIcons.Add)
             }
             if (scanFehler) Hinweis(tr("Das war kein Produkt-Barcode.", "That was not a product barcode."))
+            if (ohneKamera) Hinweis(tr("Zum Scannen braucht die App die Kamera. Erlauben kannst du sie in den Android-Einstellungen unter Apps → MyGymCal → Berechtigungen.", "Scanning needs the camera. You can allow it in Android settings under Apps → MyGymCal → Permissions."))
             zuletztPlus?.let { Hinweis(tr("Eingetragen: $it ($plusZahl in diesem Fenster)", "Logged: $it ($plusZahl in this window)")) }
             val eintragenDirekt: (LebensmittelZeile) -> Unit = { zeile ->
                 viewModel.eintragen(zeile.lebensmittel, zeile.vorschlag, mahlzeit, datum, zeile.lebensmittel.istFavorit) {
@@ -394,7 +404,7 @@ private fun MengeDialog(
 private fun PortionFelder(name: String?, gramm: Double?, onFestlegen: (String, Double) -> Unit) {
     var bezeichnung by remember { mutableStateOf(name ?: tr("Stück", "piece")) }
     var grammText by remember { mutableStateOf(gramm?.formatKg() ?: "") }
-    val g = grammText.parseGermanDouble()?.takeIf { it > 0 && it <= 2000 }
+    val g = grammText.parseGermanDouble()?.takeIf { it > 0 && it <= 5000 }
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Text(tr("Portion festlegen (z. B. 1 Stück = 60 g)", "Set a portion (e.g. 1 piece = 60 g)"), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurface)
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {

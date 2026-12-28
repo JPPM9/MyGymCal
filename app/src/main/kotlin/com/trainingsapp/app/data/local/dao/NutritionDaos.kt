@@ -61,7 +61,7 @@ interface FoodEntryDao {
     /** Eine Zeile je Tag mit Eintrag — leicht genug für die Statistik, ohne alle Einträge zu laden. */
     @Query(
         "SELECT datum, SUM(kcal) AS kcal, SUM(protein) AS protein, SUM(fett) AS fett, SUM(kh) AS kh, " +
-            "COUNT(*) AS eintraege, SUM(CASE WHEN gramm > 0 THEN 1 ELSE 0 END) AS mitLebensmittel " +
+            "COUNT(*) AS eintraege, SUM(CASE WHEN gramm > 0 OR protein > 0 OR fett > 0 OR kh > 0 THEN 1 ELSE 0 END) AS mitLebensmittel " +
             "FROM food_entries GROUP BY datum ORDER BY datum ASC",
     )
     fun observeTagessummen(): Flow<List<TagesSummeRow>>

@@ -100,6 +100,7 @@ object Tagebuch {
     fun alsGericht(name: String, eintraege: List<EssensEintrag>): Lebensmittel? {
         if (name.isBlank() || eintraege.isEmpty() || eintraege.any { it.gramm <= 0 }) return null
         val gramm = eintraege.sumOf { it.gramm }
+        if (gramm > 5000) return null // größte Portion, die sich bearbeiten lässt
         val summe = eintraege.fold(Naehrwerte.NULL) { s, e -> s + e.naehrwerte }
         return Lebensmittel(
             name = name.trim(),

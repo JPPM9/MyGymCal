@@ -13,6 +13,14 @@ class BarcodeTest {
         assertTrue(Barcode.passt("EAN:4337256051019", Barcode.schluessel("4337256051019")!!))
     }
 
+    @Test fun upcEWirdAusgeschrieben() {
+        assertEquals("042100005264", Barcode.ausgeschrieben("04252614", "UPC_E"))
+        assertEquals("012300000451", Barcode.ausgeschrieben("01234531", "UPC_E"))
+        assertEquals("012340000058", Barcode.ausgeschrieben("01234548", "UPC_E"))
+        assertEquals("012345000058", Barcode.ausgeschrieben("01234558", "UPC_E"))
+        assertEquals("04252614", Barcode.ausgeschrieben("04252614", "EAN_8"))
+    }
+
     @Test fun anderesIstKeinBarcode() {
         assertNull(Barcode.schluessel("https://example.org"))
         assertNull(Barcode.schluessel("123"))

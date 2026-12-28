@@ -42,6 +42,7 @@ class TagebuchTest {
     @Test fun gerichtOhneMengeGibtEsNicht() {
         assertNull(Tagebuch.alsGericht("x", listOf(eintrag(Mahlzeit.SNACKS, 100.0, gramm = 0.0))))
         assertNull(Tagebuch.alsGericht(" ", listOf(eintrag(Mahlzeit.SNACKS, 100.0))))
+        assertNull(Tagebuch.alsGericht("x", listOf(eintrag(Mahlzeit.SNACKS, 100.0, gramm = 5001.0))))
     }
 
     @Test fun proteinreicheMahlzeitenAb04gJeKg() {

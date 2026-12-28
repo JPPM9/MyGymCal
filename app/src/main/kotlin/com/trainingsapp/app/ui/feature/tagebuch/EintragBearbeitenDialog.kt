@@ -120,7 +120,7 @@ fun EintragBearbeitenDialog(
                         if (basis != null) {
                             tr("${n.mengeText} · ${n.naehrwerte.kcal.roundToInt().formatTausend()} kcal · P ${n.naehrwerte.protein.roundToInt()} · KH ${n.naehrwerte.kohlenhydrate.roundToInt()} · F ${n.naehrwerte.fett.roundToInt()}", "${n.mengeText} · ${n.naehrwerte.kcal.roundToInt().formatTausend()} kcal · P ${n.naehrwerte.protein.roundToInt()} · C ${n.naehrwerte.kohlenhydrate.roundToInt()} · F ${n.naehrwerte.fett.roundToInt()}")
                         } else {
-                            tr("Nur Kalorien, ohne Protein, Kohlenhydrate und Fett.", "Calories only, without protein, carbs and fat.")
+                            tr("Hier änderst du nur die Kalorien. Eingetragene Makros bleiben unverändert.", "Only calories are changed here. Logged macros stay as they are.")
                         }
                     } ?: tr("Bitte eine Zahl zwischen 0 und 5000 eingeben", "Enter a number between 0 and 5000"),
                     style = MaterialTheme.typography.bodySmall,

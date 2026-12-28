@@ -73,7 +73,7 @@ fun LebensmittelDialog(
     val proteinWert = protein.ifBlank { "0" }.parseGermanDouble()?.takeIf { it in 0.0..100.0 }
     val khWert = kh.ifBlank { "0" }.parseGermanDouble()?.takeIf { it in 0.0..100.0 }
     val fettWert = fett.ifBlank { "0" }.parseGermanDouble()?.takeIf { it in 0.0..100.0 }
-    val portionWert = portion.takeIf { it.isNotBlank() }?.parseGermanDouble()?.takeIf { it > 0 && it <= 2000 }
+    val portionWert = portion.takeIf { it.isNotBlank() }?.parseGermanDouble()?.takeIf { it > 0 && it <= 5000 }
     val portionKlar = portion.isBlank() ||
         (portionWert != null && portionName.isNotBlank() && portionName.trim() !in listOf(Mengen.GRAMM, Mengen.MILLILITER))
     val gueltig = name.isNotBlank() && kcalWert != null && proteinWert != null && khWert != null && fettWert != null && portionKlar

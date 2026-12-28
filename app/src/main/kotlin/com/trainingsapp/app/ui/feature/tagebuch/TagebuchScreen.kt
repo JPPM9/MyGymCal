@@ -474,7 +474,7 @@ private fun MahlzeitBlock(
                 val kcalVortag = vortag.sumOf { it.naehrwerte.kcal }.roundToInt().formatTausend()
                 TextAktion(tr("Wie am Vortag · $kcalVortag kcal", "Same as the day before · $kcalVortag kcal"), onClick = onWieAmVortag)
             }
-            if (eintraege.size > 1 && eintraege.all { it.gramm > 0 }) {
+            if (eintraege.size > 1 && Tagebuch.alsGericht("x", eintraege) != null) {
                 TextAktion(tr("Als Gericht speichern", "Save as dish"), onClick = { gerichtName = "" })
             }
         }
@@ -510,9 +510,12 @@ private fun EintragZeile(eintrag: EssensEintrag, onClick: () -> Unit) {
     ) {
         Column(Modifier.weight(1f)) {
             Text(standardText(eintrag.name), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurface)
-            if (eintrag.gramm > 0) {
+            val n = eintrag.naehrwerte
+            // Schnell-Kalorien haben keine Menge.
+            val vorne = if (eintrag.gramm > 0) "${eintrag.mengeText} · " else ""
+            if (eintrag.gramm > 0 || n.protein > 0 || n.kohlenhydrate > 0 || n.fett > 0) {
                 Text(
-                    tr("${eintrag.mengeText} · P ${eintrag.naehrwerte.protein.roundToInt()} · KH ${eintrag.naehrwerte.kohlenhydrate.roundToInt()} · F ${eintrag.naehrwerte.fett.roundToInt()}", "${eintrag.mengeText} · P ${eintrag.naehrwerte.protein.roundToInt()} · C ${eintrag.naehrwerte.kohlenhydrate.roundToInt()} · F ${eintrag.naehrwerte.fett.roundToInt()}"),
+                    tr("${vorne}P ${eintrag.naehrwerte.protein.roundToInt()} · KH ${eintrag.naehrwerte.kohlenhydrate.roundToInt()} · F ${eintrag.naehrwerte.fett.roundToInt()}", "${vorne}P ${eintrag.naehrwerte.protein.roundToInt()} · C ${eintrag.naehrwerte.kohlenhydrate.roundToInt()} · F ${eintrag.naehrwerte.fett.roundToInt()}"),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )

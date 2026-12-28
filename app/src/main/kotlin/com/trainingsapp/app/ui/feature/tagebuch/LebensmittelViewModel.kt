@@ -117,8 +117,8 @@ class LebensmittelViewModel @Inject constructor(
     }
 
     private fun suche(anfrage: String, idx: SuchIndex<KatalogLebensmittel>?, eigene: List<Lebensmittel>, protein: Boolean): Suchergebnis {
-        if (anfrage.isBlank()) return Suchergebnis(anfrage, emptyList(), zuKurz = false)
-        if (LebensmittelSuche.normalisiere(anfrage).trim().length < MIN_ZEICHEN) return Suchergebnis(anfrage, emptyList(), zuKurz = true)
+        if (anfrage.isBlank()) return Suchergebnis(anfrage, emptyList(), zuKurz = false, nachProtein = protein)
+        if (LebensmittelSuche.normalisiere(anfrage).trim().length < MIN_ZEICHEN) return Suchergebnis(anfrage, emptyList(), zuKurz = true, nachProtein = protein)
         // Eigene Lebensmittel stehen vor dem Katalog; was schon als eigene Zeile existiert, fehlt im Katalog-Teil.
         val vorhandeneIds = eigene.mapNotNull { it.katalogId }.toSet()
         val eigeneTreffer = LebensmittelSuche.suche(anfrage, eigene, { it.name }, max = 15)

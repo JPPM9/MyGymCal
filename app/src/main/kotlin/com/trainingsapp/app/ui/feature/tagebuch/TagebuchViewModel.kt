@@ -253,9 +253,10 @@ class TagebuchViewModel @Inject constructor(
 
     /** Übernimmt eine Mahlzeit vom Vortag des angezeigten Tages. */
     fun wieAmVortag(mahlzeit: Mahlzeit) {
-        val vorlage = uiState.value.vortag[mahlzeit].orEmpty()
-        if (vorlage.isEmpty() || !kopierSperre.erlaubt(SystemClock.elapsedRealtime())) return
         val tag = datum.value
+        // Direkt nach einem Tageswechsel kann der angezeigte Vortag noch zum alten Tag gehören.
+        val vorlage = uiState.value.vortag[mahlzeit].orEmpty().filter { it.datum == tag.minusDays(1) }
+        if (vorlage.isEmpty() || !kopierSperre.erlaubt(SystemClock.elapsedRealtime())) return
         viewModelScope.launch {
             val neu = Tagebuch.kopie(vorlage, tag)
             val ids = neu.map { tagebuchRepository.fuegeEintragHinzu(it) }
