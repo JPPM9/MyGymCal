@@ -156,14 +156,14 @@ class SuchIndex<T>(
 
     private val normalisiert: Array<String> = Array(eintraege.size) { LebensmittelSuche.normalisiere(name(eintraege[it])) }
 
+    fun erstes(bedingung: (T) -> Boolean): T? = eintraege.firstOrNull(bedingung)
+
     /**
      * Treffer nach Güte: Name beginnt mit dem Suchwort (0), ein Wort im Namen beginnt damit (1), sonst enthalten (2);
      * danach nach Rang der Quelle, dann kürzere Namen zuerst — „Banane“ vor „Bananenkuchen mit Schokoguss“.
      * Jeder Treffer wird zu einem einzigen Long-Schlüssel (Güte, Rang, Länge, Position); das Sortieren von Zahlen
      * statt Objekten hält auch Anfragen mit tausenden Treffern („ha“) im Millisekundenbereich.
      */
-    fun erstes(bedingung: (T) -> Boolean): T? = eintraege.firstOrNull(bedingung)
-
     fun suche(anfrage: String, max: Int = 50): List<T> {
         val woerter = LebensmittelSuche.normalisiere(anfrage).split(' ', ',').filter { it.isNotBlank() }
         if (woerter.isEmpty()) return emptyList()

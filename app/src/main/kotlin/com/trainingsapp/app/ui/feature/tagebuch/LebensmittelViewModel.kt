@@ -121,10 +121,10 @@ class LebensmittelViewModel @Inject constructor(
         if (LebensmittelSuche.normalisiere(anfrage).trim().length < MIN_ZEICHEN) return Suchergebnis(anfrage, emptyList(), zuKurz = true, nachProtein = protein)
         // Eigene Lebensmittel stehen vor dem Katalog; was schon als eigene Zeile existiert, fehlt im Katalog-Teil.
         val vorhandeneIds = eigene.mapNotNull { it.katalogId }.toSet()
-        val eigeneTreffer = LebensmittelSuche.suche(anfrage, eigene, { it.name }, max = 15)
+        val eigeneTreffer = LebensmittelSuche.suche(anfrage, eigene, { it.name }, max = if (protein) Int.MAX_VALUE else 15)
             .map { LebensmittelZeile(it, Mengen.vorschlag(it)) }
-        // Zum Sortieren nach Protein zählen mehr Treffer, sonst gäbe es nur die ersten 40 nach Namen.
-        val katalogTreffer = idx?.suche(anfrage, max = if (protein) 400 else 60).orEmpty()
+        // Nach Protein wird über alle Treffer sortiert und erst danach gekürzt.
+        val katalogTreffer = idx?.suche(anfrage, max = if (protein) Int.MAX_VALUE else 60).orEmpty()
             .filter { it.id !in vorhandeneIds }
             .map { it.alsLebensmittel() }
         val katalog = (if (protein) katalogTreffer.sortedByDescending { Tagebuch.proteinAnteil(it.je100g) } else katalogTreffer)
